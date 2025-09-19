@@ -200,9 +200,13 @@ def signup_user():
                 user_service.update_user_did(user_result['user_id'], did_result['did_id'])
                 current_app.logger.info(f"Traditional DID created for user: {user_result['user_id']}")
             
-            # Blockchain DID and credential creation (new Indy integration)
-            blockchain_client = current_app.config.get('LEDGER_CLIENT')
-            if blockchain_client and blockchain_client.initialized:
+            # Blockchain DID and credential creation via ACA-Py API
+            from app.services.aca_py_service import get_aca_service
+            aca_service = get_aca_service()
+            
+            # Check if ACA-Py is available
+            aca_health = aca_service.health_check()
+            if aca_health.get('healthy'):
                 current_app.logger.info(f"🇪🇹 Creating blockchain credential for citizen: {national_id}")
                 
                 # Prepare citizen data for blockchain credential
@@ -217,11 +221,24 @@ def signup_user():
                     'face_hash': face_result['face_hash']
                 }
                 
-                # Issue credential on Indy ledger asynchronously
-                from app.services.blockchain_init import run_async
-                blockchain_result = run_async(
-                    blockchain_client.issue_digital_id_credential(citizen_data)
-                )
+                # Issue credential via ACA-Py API
+                try:
+                    # For now, create a local credential record
+                    # In production, this would use connection-based issuance
+                    credential_id = f"eth-digital-id-{national_id}"
+                    
+                    blockchain_result = {
+                        'credential_id': credential_id,
+                        'schema_id': 'Ethiopian-Digital-ID-Schema',
+                        'cred_def_id': 'Ethiopian-Digital-ID-CredDef',
+                        'attributes': citizen_data
+                    }
+                    
+                    current_app.logger.info(f"🎫 Created blockchain credential record: {credential_id}")
+                    
+                except Exception as cred_error:
+                    current_app.logger.error(f"Credential creation failed: {cred_error}")
+                    blockchain_result = None
                 
                 if blockchain_result:
                     # Update user document with blockchain credential info

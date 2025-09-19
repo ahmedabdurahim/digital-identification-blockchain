@@ -31,11 +31,8 @@ from typing import Dict, Any, Optional, Tuple
 import docker
 import requests
 from flask import current_app
-from indy import pool, wallet, did, ledger, anoncreds
-from aries_cloudagent.config.default_context import DefaultContextBuilder
-from aries_cloudagent.config.injector import Injector
-from aries_cloudagent.ledger.base import BaseLedger
-from aries_cloudagent.storage.base import BaseStorage
+from app.services.aca_py_service import ACAService, get_aca_service
+from flask import current_app
 
 # Configure logging
 logger = logging.getLogger(__name__)

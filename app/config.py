@@ -37,3 +37,18 @@ class Config:
     # Face recognition settings
     FACE_HASH_SECRET = os.environ.get('FACE_HASH_SECRET', 'face-recognition-secret-key')
     MAX_UPLOAD_SIZE = 10 * 1024 * 1024  # 10MB max file size
+    
+    # ACA-Py Configuration
+    ACA_PY_ADMIN_URL = os.environ.get('ACA_PY_ADMIN_URL', 'http://localhost:8030')
+    ACA_PY_ADMIN_API_KEY = os.environ.get('ACA_PY_ADMIN_API_KEY')  # Optional
+    ACA_PY_INBOUND_URL = os.environ.get('ACA_PY_INBOUND_URL', 'http://localhost:8020')
+    
+    # ACA-Py Configuration
+    ACA_PY_ADMIN_URL = os.environ.get('ACA_PY_ADMIN_URL', 'http://localhost:8030')
+    ACA_PY_ADMIN_API_KEY = os.environ.get('ACA_PY_ADMIN_API_KEY')  # Optional
+    ACA_PY_INBOUND_URL = os.environ.get('ACA_PY_INBOUND_URL', 'http://localhost:8020')
+
+    # ACA-Py Configuration
+    ACA_PY_ADMIN_URL = os.environ.get('ACA_PY_ADMIN_URL', 'http://localhost:8030')
+    ACA_PY_ADMIN_API_KEY = os.environ.get('ACA_PY_ADMIN_API_KEY')  # Optional
+    ACA_PY_INBOUND_URL = os.environ.get('ACA_PY_INBOUND_URL', 'http://localhost:8020')

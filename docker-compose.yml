@@ -1,6 +1,43 @@
 version: '3'
 
 services:
+  # Aries Cloud Agent Python (ACA-Py) Service
+  aca-py:
+    image: bcgovimages/aries-cloudagent:py36-1.16-1_0.7.4
+    container_name: ethiopian-aca-py
+    ports:
+      - "8020:8020"  # Inbound transport
+      - "8030:8030"  # Admin API
+    environment:
+      - ACAPY_INBOUND_TRANSPORT=http,0.0.0.0,8020
+      - ACAPY_ADMIN=0.0.0.0,8030
+      - ACAPY_ADMIN_INSECURE_MODE=true
+      - ACAPY_AUTO_ACCEPT_INVITES=true
+      - ACAPY_AUTO_ACCEPT_REQUESTS=true
+      - ACAPY_AUTO_PING_CONNECTION=true
+      - ACAPY_AUTO_RESPOND_MESSAGES=true
+      - ACAPY_GENESIS_URL=http://webserver:8000/genesis
+      - ACAPY_WALLET_NAME=ethiopian_government_wallet
+      - ACAPY_WALLET_KEY=ethiopian_wallet_key_2024
+      - ACAPY_WALLET_TYPE=indy
+      - ACAPY_WALLET_STORAGE_TYPE=default
+      - ACAPY_SEED=000000000000000000Ethiopian01
+      - ACAPY_LABEL=Ethiopian-Government-Issuer
+      - ACAPY_LOG_LEVEL=INFO
+      - ACAPY_DEBUG_CONNECTIONS=true
+      - ACAPY_DEBUG_CREDENTIALS=true
+      - ACAPY_AUTO_PROVISION=true
+    depends_on:
+      - webserver
+    networks:
+      - von_von
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8030/status"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+
   # Indy Node Pool (4 validators)
   webserver:
     image: ghcr.io/bcgov/von-network:sha-8d13c3b
