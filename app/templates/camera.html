@@ -1,0 +1,467 @@
+{% extends "base.html" %}
+
+{% block title %}Photo Capture - Digital Identity Platform{% endblock %}
+
+{% block main_class %}min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl w-full space-y-8">
+    <!-- Header -->
+    <div class="text-center">
+        <div class="mx-auto h-16 w-16 bg-ethiopia-green rounded-full flex items-center justify-center">
+            <i class="fas fa-camera text-white text-2xl"></i>
+        </div>
+        <h2 class="mt-6 text-3xl font-bold text-gray-900">
+            Biometric Photo Capture
+        </h2>
+        <p class="mt-2 text-sm text-gray-600">
+            Take a clear photo for identity verification. This secures your digital identity with biometric authentication.
+        </p>
+    </div>
+
+    <!-- Camera Interface -->
+    <div class="bg-white rounded-xl shadow-lg p-8">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <!-- Camera Section -->
+            <div class="space-y-4">
+                <h3 class="text-lg font-medium text-gray-900 flex items-center">
+                    <i class="fas fa-video mr-2 text-ethiopia-green"></i>
+                    Live Camera Feed
+                </h3>
+                
+                <!-- Camera Container -->
+                <div class="relative bg-gray-100 rounded-lg overflow-hidden aspect-video">
+                    <video 
+                        id="video" 
+                        autoplay 
+                        playsinline 
+                        class="w-full h-full object-cover hidden"
+                    ></video>
+                    
+                    <!-- Camera Placeholder -->
+                    <div id="cameraPlaceholder" class="absolute inset-0 flex items-center justify-center">
+                        <div class="text-center">
+                            <i class="fas fa-camera text-gray-400 text-6xl mb-4"></i>
+                            <p class="text-gray-600">Click "Start Camera" to begin</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Face Detection Overlay -->
+                    <div id="faceOverlay" class="absolute inset-0 pointer-events-none hidden">
+                        <div class="absolute inset-4 border-4 border-ethiopia-green rounded-lg"></div>
+                        <div class="absolute top-2 left-2 bg-ethiopia-green text-white px-2 py-1 rounded text-sm">
+                            <i class="fas fa-check mr-1"></i>
+                            Face Detected
+                        </div>
+                    </div>
+                    
+                    <!-- Loading Overlay -->
+                    <div id="loadingOverlay" class="absolute inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden">
+                        <div class="text-white text-center">
+                            <i class="fas fa-spinner fa-spin text-3xl mb-2"></i>
+                            <p>Processing...</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Camera Controls -->
+                <div class="flex flex-col sm:flex-row gap-3">
+                    <button 
+                        id="startCamera" 
+                        class="flex-1 bg-ethiopia-green text-white px-4 py-3 rounded-lg hover:bg-green-700 transition-colors font-medium"
+                    >
+                        <i class="fas fa-play mr-2"></i>
+                        Start Camera
+                    </button>
+                    
+                    <button 
+                        id="capturePhoto" 
+                        class="flex-1 bg-blue-600 text-white px-4 py-3 rounded-lg hover:bg-blue-700 transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed" 
+                        disabled
+                    >
+                        <i class="fas fa-camera mr-2"></i>
+                        Capture Photo
+                    </button>
+                    
+                    <button 
+                        id="retakePhoto" 
+                        class="flex-1 bg-gray-600 text-white px-4 py-3 rounded-lg hover:bg-gray-700 transition-colors font-medium hidden"
+                    >
+                        <i class="fas fa-redo mr-2"></i>
+                        Retake
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Preview Section -->
+            <div class="space-y-4">
+                <h3 class="text-lg font-medium text-gray-900 flex items-center">
+                    <i class="fas fa-image mr-2 text-ethiopia-green"></i>
+                    Captured Photo
+                </h3>
+                
+                <!-- Photo Preview -->
+                <div class="relative bg-gray-100 rounded-lg overflow-hidden aspect-video">
+                    <canvas 
+                        id="canvas" 
+                        class="w-full h-full object-cover hidden"
+                    ></canvas>
+                    
+                    <!-- Preview Placeholder -->
+                    <div id="previewPlaceholder" class="absolute inset-0 flex items-center justify-center">
+                        <div class="text-center">
+                            <i class="fas fa-image text-gray-400 text-6xl mb-4"></i>
+                            <p class="text-gray-600">Your photo will appear here</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Quality Assessment -->
+                    <div id="qualityBadge" class="absolute top-2 right-2 hidden">
+                        <span class="bg-green-500 text-white px-2 py-1 rounded text-sm">
+                            <i class="fas fa-check mr-1"></i>
+                            Good Quality
+                        </span>
+                    </div>
+                </div>
+                
+                <!-- Photo Analysis -->
+                <div id="photoAnalysis" class="hidden bg-gray-50 rounded-lg p-4">
+                    <h4 class="font-medium text-gray-900 mb-2">Photo Analysis</h4>
+                    <div id="analysisResults" class="space-y-2 text-sm">
+                        <!-- Analysis results will be inserted here -->
+                    </div>
+                </div>
+                
+                <!-- Upload Button -->
+                <button 
+                    id="uploadPhoto" 
+                    class="w-full bg-ethiopia-green text-white px-4 py-3 rounded-lg hover:bg-green-700 transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed hidden"
+                    disabled
+                >
+                    <i class="fas fa-upload mr-2"></i>
+                    <span id="uploadText">Upload & Verify Photo</span>
+                    <i id="uploadSpinner" class="fas fa-spinner fa-spin ml-2 hidden"></i>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Instructions -->
+        <div class="mt-8 bg-blue-50 border border-blue-200 rounded-lg p-6">
+            <h4 class="font-medium text-blue-900 mb-3 flex items-center">
+                <i class="fas fa-info-circle mr-2"></i>
+                Photo Guidelines
+            </h4>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-blue-800">
+                <div class="space-y-2">
+                    <p><i class="fas fa-check text-green-600 mr-2"></i> Look directly at the camera</p>
+                    <p><i class="fas fa-check text-green-600 mr-2"></i> Ensure good lighting on your face</p>
+                    <p><i class="fas fa-check text-green-600 mr-2"></i> Keep a neutral expression</p>
+                </div>
+                <div class="space-y-2">
+                    <p><i class="fas fa-times text-red-600 mr-2"></i> Don't wear sunglasses or hats</p>
+                    <p><i class="fas fa-times text-red-600 mr-2"></i> Avoid shadows on your face</p>
+                    <p><i class="fas fa-times text-red-600 mr-2"></i> Don't use filters or editing</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Privacy Notice -->
+        <div class="mt-6 bg-yellow-50 border border-yellow-200 rounded-lg p-4">
+            <div class="flex">
+                <div class="flex-shrink-0">
+                    <i class="fas fa-shield-alt text-yellow-600"></i>
+                </div>
+                <div class="ml-3">
+                    <h4 class="text-sm font-medium text-yellow-800">Privacy & Security</h4>
+                    <p class="mt-1 text-sm text-yellow-700">
+                        Your photo is processed securely and only a cryptographic hash is stored. 
+                        The original image is never saved on our servers, ensuring your privacy and security.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Skip Option -->
+    <div class="text-center">
+        <button 
+            id="skipPhoto" 
+            class="text-gray-500 hover:text-gray-700 underline text-sm"
+        >
+            Skip photo upload for now
+        </button>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const API_BASE = '';
+let video, canvas, context;
+let currentStream = null;
+let photoTaken = false;
+
+// Initialize camera functionality
+document.addEventListener('DOMContentLoaded', function() {
+    video = document.getElementById('video');
+    canvas = document.getElementById('canvas');
+    context = canvas.getContext('2d');
+    
+    // Set canvas size
+    canvas.width = 640;
+    canvas.height = 480;
+    
+    setupEventListeners();
+});
+
+function setupEventListeners() {
+    document.getElementById('startCamera').addEventListener('click', startCamera);
+    document.getElementById('capturePhoto').addEventListener('click', capturePhoto);
+    document.getElementById('retakePhoto').addEventListener('click', retakePhoto);
+    document.getElementById('uploadPhoto').addEventListener('click', uploadPhoto);
+    document.getElementById('skipPhoto').addEventListener('click', skipPhoto);
+}
+
+async function startCamera() {
+    try {
+        // Request camera permission
+        const constraints = {
+            video: {
+                width: { ideal: 640 },
+                height: { ideal: 480 },
+                facingMode: 'user'
+            }
+        };
+        
+        currentStream = await navigator.mediaDevices.getUserMedia(constraints);
+        video.srcObject = currentStream;
+        
+        // Show video, hide placeholder
+        video.classList.remove('hidden');
+        document.getElementById('cameraPlaceholder').style.display = 'none';
+        
+        // Enable capture button
+        document.getElementById('capturePhoto').disabled = false;
+        document.getElementById('startCamera').textContent = 'Camera Active';
+        document.getElementById('startCamera').disabled = true;
+        
+        // Simulate face detection (for demo purposes)
+        setTimeout(() => {
+            document.getElementById('faceOverlay').classList.remove('hidden');
+        }, 2000);
+        
+    } catch (error) {
+        console.error('Error accessing camera:', error);
+        showAlert('error', 'Unable to access camera. Please ensure camera permissions are granted.');
+    }
+}
+
+function capturePhoto() {
+    if (!currentStream) {
+        showAlert('error', 'Please start the camera first.');
+        return;
+    }
+    
+    // Show loading overlay
+    document.getElementById('loadingOverlay').classList.remove('hidden');
+    
+    // Simulate processing delay
+    setTimeout(() => {
+        // Draw video frame to canvas
+        context.drawImage(video, 0, 0, canvas.width, canvas.height);
+        
+        // Show canvas, hide placeholder
+        canvas.classList.remove('hidden');
+        document.getElementById('previewPlaceholder').style.display = 'none';
+        
+        // Show quality badge
+        document.getElementById('qualityBadge').classList.remove('hidden');
+        
+        // Show photo analysis
+        showPhotoAnalysis();
+        
+        // Show upload button and retake option
+        document.getElementById('uploadPhoto').classList.remove('hidden');
+        document.getElementById('uploadPhoto').disabled = false;
+        document.getElementById('retakePhoto').classList.remove('hidden');
+        
+        // Hide loading overlay
+        document.getElementById('loadingOverlay').classList.add('hidden');
+        
+        photoTaken = true;
+        
+        showAlert('success', 'Photo captured successfully! Review and upload when ready.');
+    }, 1500);
+}
+
+function retakePhoto() {
+    // Hide canvas and analysis
+    canvas.classList.add('hidden');
+    document.getElementById('previewPlaceholder').style.display = 'flex';
+    document.getElementById('qualityBadge').classList.add('hidden');
+    document.getElementById('photoAnalysis').classList.add('hidden');
+    
+    // Hide upload button and retake option
+    document.getElementById('uploadPhoto').classList.add('hidden');
+    document.getElementById('retakePhoto').classList.add('hidden');
+    
+    photoTaken = false;
+}
+
+function showPhotoAnalysis() {
+    const analysisDiv = document.getElementById('photoAnalysis');
+    const resultsDiv = document.getElementById('analysisResults');
+    
+    // Simulate analysis results
+    resultsDiv.innerHTML = `
+        <div class="flex items-center text-green-600">
+            <i class="fas fa-check mr-2"></i>
+            <span>Single face detected</span>
+        </div>
+        <div class="flex items-center text-green-600">
+            <i class="fas fa-check mr-2"></i>
+            <span>Good lighting conditions</span>
+        </div>
+        <div class="flex items-center text-green-600">
+            <i class="fas fa-check mr-2"></i>
+            <span>Acceptable image quality</span>
+        </div>
+        <div class="flex items-center text-blue-600">
+            <i class="fas fa-info mr-2"></i>
+            <span>Ready for biometric processing</span>
+        </div>
+    `;
+    
+    analysisDiv.classList.remove('hidden');
+}
+
+async function uploadPhoto() {
+    if (!photoTaken) {
+        showAlert('error', 'Please capture a photo first.');
+        return;
+    }
+    
+    const uploadBtn = document.getElementById('uploadPhoto');
+    const uploadText = document.getElementById('uploadText');
+    const uploadSpinner = document.getElementById('uploadSpinner');
+    
+    // Show loading state
+    uploadBtn.disabled = true;
+    uploadText.textContent = 'Processing Photo...';
+    uploadSpinner.classList.remove('hidden');
+    
+    try {
+        // Convert canvas to base64
+        const imageData = canvas.toDataURL('image/jpeg', 0.8);
+        
+        // Get JWT token
+        const token = localStorage.getItem('token');
+        if (!token) {
+            showAlert('error', 'Authentication required. Please log in again.');
+            window.location.href = '/login';
+            return;
+        }
+        
+        // Upload photo
+        const response = await fetch('/auth/upload-photo', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
+            },
+            body: JSON.stringify({
+                image: imageData
+            })
+        });
+        
+        const result = await response.json();
+        
+        if (response.ok) {
+            showAlert('success', 'Photo uploaded and verified successfully! Redirecting to dashboard...');
+            
+            // Update analysis with success
+            const resultsDiv = document.getElementById('analysisResults');
+            resultsDiv.innerHTML += `
+                <div class="flex items-center text-green-600 font-medium">
+                    <i class="fas fa-check-circle mr-2"></i>
+                    <span>Biometric verification complete</span>
+                </div>
+            `;
+            
+            // Redirect to dashboard after 3 seconds
+            setTimeout(() => {
+                window.location.href = '/dashboard';
+            }, 3000);
+        } else {
+            showAlert('error', result.message || 'Photo upload failed. Please try again.');
+            uploadText.textContent = 'Upload & Verify Photo';
+        }
+    } catch (error) {
+        showAlert('error', 'Network error. Please check your connection and try again.');
+        console.error('Upload error:', error);
+        uploadText.textContent = 'Upload & Verify Photo';
+    } finally {
+        // Reset button state
+        uploadBtn.disabled = false;
+        uploadSpinner.classList.add('hidden');
+    }
+}
+
+function skipPhoto() {
+    if (confirm('Are you sure you want to skip photo upload? You can add it later from your dashboard.')) {
+        window.location.href = '/dashboard';
+    }
+}
+
+// Cleanup camera stream when leaving page
+window.addEventListener('beforeunload', function() {
+    if (currentStream) {
+        currentStream.getTracks().forEach(track => track.stop());
+    }
+});
+
+// Alert system
+function showAlert(type, message) {
+    const alertDiv = document.createElement('div');
+    alertDiv.className = `fixed top-20 right-4 z-50 px-4 py-3 rounded-lg shadow-lg max-w-sm alert-${type}`;
+    
+    const icon = type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle';
+    const iconColor = type === 'success' ? 'text-green-600' : 'text-red-600';
+    
+    alertDiv.innerHTML = `
+        <div class="flex items-center">
+            <i class="fas ${icon} ${iconColor} mr-2"></i>
+            <span class="text-sm font-medium">${message}</span>
+            <button onclick="this.parentElement.parentElement.remove()" class="ml-2 text-gray-400 hover:text-gray-600">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+    `;
+    
+    document.body.appendChild(alertDiv);
+    
+    // Auto-remove after 6 seconds
+    setTimeout(() => {
+        if (alertDiv.parentNode) {
+            alertDiv.remove();
+        }
+    }, 6000);
+}
+
+// Check if user is coming from registration
+document.addEventListener('DOMContentLoaded', function() {
+    const user = localStorage.getItem('user');
+    if (user) {
+        const userData = JSON.parse(user);
+        showAlert('info', `Welcome ${userData.full_name || userData.email}! Please capture your photo to complete registration.`);
+    }
+});
+</script>
+
+<style>
+.alert-success { @apply bg-green-100 border border-green-200 text-green-800; }
+.alert-error { @apply bg-red-100 border border-red-200 text-red-800; }
+.alert-info { @apply bg-blue-100 border border-blue-200 text-blue-800; }
+.aspect-video { aspect-ratio: 16 / 9; }
+</style>
+{% endblock %} 

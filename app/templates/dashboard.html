@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ethiopian National Digital ID Portal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+    <style>
+        [x-cloak] { display: none !important; }
+        .ethiopian-green { background-color: #0F9D58; }
+        .ethiopian-yellow { background-color: #F4B400; }
+        .ethiopian-red { background-color: #DB4437; }
+        .ethiopian-star { color: #F4B400; }
+        .video-container { position: relative; max-width: 400px; margin: 0 auto; }
+        .video-overlay { position: absolute; top: 0; left: 0; border: 2px solid #0F9D58; }
+        .face-indicator { position: absolute; border: 3px solid #F4B400; background: rgba(244, 180, 0, 0.2); }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Ethiopian Flag Header -->
+    <nav class="bg-white shadow-lg border-b-4 border-green-600">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <div class="flex items-center space-x-4">
+                    <!-- Ethiopian Flag Icon -->
+                    <div class="flex items-center space-x-2">
+                        <div class="relative w-12 h-8 border border-gray-300 overflow-hidden rounded">
+                            <div class="h-1/3 ethiopian-green"></div>
+                            <div class="h-1/3 ethiopian-yellow relative">
+                                <div class="absolute inset-0 flex items-center justify-center">
+                                    <div class="w-4 h-4 bg-blue-600 rounded-full flex items-center justify-center">
+                                        <span class="text-yellow-400 text-xs">★</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="h-1/3 ethiopian-red"></div>
+                        </div>
+                        <div class="text-left">
+                            <h1 class="text-xl font-bold text-gray-900">National Digital ID Portal</h1>
+                            <p class="text-sm text-gray-600">የኢትዮጵያ ዲጂታል መታወቂያ</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div class="text-right" x-data="userInfo()" x-init="loadUserInfo()">
+                        <p class="text-sm font-medium text-gray-900" x-text="fullName"></p>
+                        <p class="text-xs text-gray-600" x-text="email"></p>
+                    </div>
+                    <button id="logoutBtn" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-md text-sm font-medium transition-colors">
+                        Logout
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8" x-data="citizenPortal()" x-init="init()">
+        <div class="flex gap-6">
+            <!-- Left Sidebar Navigation -->
+            <div class="w-64 bg-white rounded-lg shadow-md h-fit">
+                <div class="p-6">
+                    <h2 class="text-lg font-semibold text-gray-900 mb-4">Citizen Services</h2>
+                    <nav class="space-y-2">
+                        <!-- Profile Tab -->
+                        <button @click="activeTab = 'profile'" 
+                                :class="activeTab === 'profile' ? 'bg-green-600 text-white' : 'text-gray-700 hover:bg-gray-100'"
+                                class="w-full text-left px-4 py-3 rounded-md flex items-center space-x-3 transition-colors">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"></path>
+                            </svg>
+                            <span>Profile</span>
+                        </button>
+
+                        <!-- Bank Accounts Tab -->
+                        <button @click="activeTab = 'bank'" 
+                                :class="activeTab === 'bank' ? 'bg-green-600 text-white' : 'text-gray-700 hover:bg-gray-100'"
+                                class="w-full text-left px-4 py-3 rounded-md flex items-center space-x-3 transition-colors">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M4 4a2 2 0 00-2 2v8a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2H4zm2 6a2 2 0 114 0 2 2 0 01-4 0zm8-2a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                            </svg>
+                            <span>Bank Accounts</span>
+                        </button>
+
+                        <!-- Taxes Tab -->
+                        <button @click="activeTab = 'taxes'" 
+                                :class="activeTab === 'taxes' ? 'bg-green-600 text-white' : 'text-gray-700 hover:bg-gray-100'"
+                                class="w-full text-left px-4 py-3 rounded-md flex items-center space-x-3 transition-colors">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M8.433 7.418c.155-.103.346-.196.567-.267v1.698a2.305 2.305 0 01-.567-.267C8.07 8.34 8 8.114 8 8c0-.114.07-.34.433-.582zM11 12.849v-1.698c.22.071.412.164.567.267.364.243.433.468.433.582 0 .114-.07.34-.433.582a2.305 2.305 0 01-.567.267z"></path>
+                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v.092a4.535 4.535 0 00-1.676.662C6.602 6.234 6 7.009 6 8c0 .99.602 1.765 1.324 2.246.48.32 1.054.545 1.676.662v1.941c-.391-.127-.68-.317-.843-.504a1 1 0 10-1.51 1.31c.562.649 1.413 1.076 2.353 1.253V15a1 1 0 102 0v-.092a4.535 4.535 0 001.676-.662C13.398 13.766 14 12.991 14 12c0-.99-.602-1.765-1.324-2.246A4.535 4.535 0 0011 9.092V7.151c.391.127.68.317.843.504a1 1 0 101.511-1.31c-.563-.649-1.413-1.076-2.354-1.253V5z" clip-rule="evenodd"></path>
+                            </svg>
+                            <span>Taxes</span>
+                            <span x-show="taxesCount > 0" x-text="taxesCount" class="ml-auto bg-red-500 text-white text-xs px-2 py-1 rounded-full"></span>
+                        </button>
+
+                        <!-- Bills Tab -->
+                        <button @click="activeTab = 'bills'" 
+                                :class="activeTab === 'bills' ? 'bg-green-600 text-white' : 'text-gray-700 hover:bg-gray-100'"
+                                class="w-full text-left px-4 py-3 rounded-md flex items-center space-x-3 transition-colors">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M4 4a2 2 0 00-2 2v8a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2H4zm3 6a1 1 0 011-1h4a1 1 0 110 2H8a1 1 0 01-1-1zm0 3a1 1 0 011-1h4a1 1 0 110 2H8a1 1 0 01-1-1z" clip-rule="evenodd"></path>
+                            </svg>
+                            <span>Bills</span>
+                            <span x-show="billsCount > 0" x-text="billsCount" class="ml-auto bg-yellow-500 text-white text-xs px-2 py-1 rounded-full"></span>
+                        </button>
+
+                        <!-- Summons Tab -->
+                        <button @click="activeTab = 'summons'" 
+                                :class="activeTab === 'summons' ? 'bg-green-600 text-white' : 'text-gray-700 hover:bg-gray-100'"
+                                class="w-full text-left px-4 py-3 rounded-md flex items-center space-x-3 transition-colors">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M3 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z" clip-rule="evenodd"></path>
+                            </svg>
+                            <span>Court Summons</span>
+                            <span x-show="summonsCount > 0" x-text="summonsCount" class="ml-auto bg-red-600 text-white text-xs px-2 py-1 rounded-full"></span>
+                        </button>
+
+                        <!-- Penalties Tab -->
+                        <button @click="activeTab = 'penalties'" 
+                                :class="activeTab === 'penalties' ? 'bg-green-600 text-white' : 'text-gray-700 hover:bg-gray-100'"
+                                class="w-full text-left px-4 py-3 rounded-md flex items-center space-x-3 transition-colors">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path>
+                            </svg>
+                            <span>Penalties</span>
+                            <span x-show="penaltiesCount > 0" x-text="penaltiesCount" class="ml-auto bg-red-600 text-white text-xs px-2 py-1 rounded-full"></span>
+                        </button>
+
+                        <!-- Credentials Tab -->
+                        <button @click="activeTab = 'credentials'" 
+                                :class="activeTab === 'credentials' ? 'bg-green-600 text-white' : 'text-gray-700 hover:bg-gray-100'"
+                                class="w-full text-left px-4 py-3 rounded-md flex items-center space-x-3 transition-colors">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M10 2L3 7v11c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V7l-7-5z"></path>
+                            </svg>
+                            <span>Credentials</span>
+                            <span x-show="credentialsCount > 0" x-text="credentialsCount" class="ml-auto bg-blue-500 text-white text-xs px-2 py-1 rounded-full"></span>
+                        </button>
+
+                        <!-- Settings Tab -->
+                        <button @click="activeTab = 'settings'" 
+                                :class="activeTab === 'settings' ? 'bg-green-600 text-white' : 'text-gray-700 hover:bg-gray-100'"
+                                class="w-full text-left px-4 py-3 rounded-md flex items-center space-x-3 transition-colors">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M11.49 3.17c-.38-1.56-2.6-1.56-2.98 0a1.532 1.532 0 01-2.286.948c-1.372-.836-2.942.734-2.106 2.106.54.886.061 2.042-.947 2.287-1.561.379-1.561 2.6 0 2.978a1.532 1.532 0 01.947 2.287c-.836 1.372.734 2.942 2.106 2.106a1.532 1.532 0 012.287.947c.379 1.561 2.6 1.561 2.978 0a1.533 1.533 0 012.287-.947c1.372.836 2.942-.734 2.106-2.106a1.533 1.533 0 01.947-2.287c1.561-.379 1.561-2.6 0-2.978a1.532 1.532 0 01-.947-2.287c.836-1.372-.734-2.942-2.106-2.106a1.532 1.532 0 01-2.287-.947zM10 13a3 3 0 100-6 3 3 0 000 6z" clip-rule="evenodd"></path>
+                            </svg>
+                            <span>Settings</span>
+                        </button>
+                    </nav>
+                </div>
+            </div>
+
+            <!-- Main Content Area -->
+            <div class="flex-1 bg-white rounded-lg shadow-md">
+                
+                <!-- Profile Tab -->
+                <div x-show="activeTab === 'profile'" x-cloak class="p-6">
+                    <h2 class="text-2xl font-bold text-gray-900 mb-6 flex items-center">
+                        <span class="ethiopian-star text-2xl mr-2">★</span>
+                        Personal Profile
+                    </h2>
+                    
+                    <div class="grid md:grid-cols-2 gap-6" x-data="profileData()" x-init="loadProfile()">
+                        <!-- Basic Information -->
+                        <div class="space-y-4">
+                            <h3 class="text-lg font-semibold text-gray-800">Basic Information</h3>
+                            <div class="space-y-3">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-600">Full Name</label>
+                                    <p class="text-gray-900" x-text="profile.full_name"></p>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-600">Email</label>
+                                    <p class="text-gray-900" x-text="profile.email"></p>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-600">National ID</label>
+                                    <p class="text-gray-900 font-mono" x-text="profile.national_id"></p>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-600">Digital Identity (DID)</label>
+                                    <p class="text-gray-900 text-sm font-mono break-all" x-text="profile.did_id"></p>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-600">Date of Birth</label>
+                                    <p class="text-gray-900" x-text="profile.date_of_birth"></p>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-600">City</label>
+                                    <p class="text-gray-900" x-text="profile.city"></p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Profile Status -->
+                        <div class="space-y-4">
+                            <h3 class="text-lg font-semibold text-gray-800">Account Status</h3>
+                            <div class="space-y-3">
+                                <div class="flex items-center space-x-2">
+                                    <div :class="profile.is_verified ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'" 
+                                         class="px-3 py-1 rounded-full text-sm font-medium">
+                                        <span x-text="profile.is_verified ? 'Verified' : 'Pending Verification'"></span>
+                                    </div>
+                                </div>
+                                <div class="flex items-center space-x-2">
+                                    <div :class="profile.has_photo ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'" 
+                                         class="px-3 py-1 rounded-full text-sm font-medium">
+                                        <span x-text="profile.has_photo ? 'Photo Uploaded' : 'No Photo'"></span>
+                                    </div>
+                                </div>
+                                <div class="mt-4">
+                                    <label class="block text-sm font-medium text-gray-600 mb-2">Profile Completion</label>
+                                    <div class="w-full bg-gray-200 rounded-full h-2">
+                                        <div class="bg-green-600 h-2 rounded-full transition-all duration-300" 
+                                             :style="`width: ${profile.completion_percentage || 0}%`"></div>
+                                    </div>
+                                    <p class="text-sm text-gray-600 mt-1" x-text="`${profile.completion_percentage || 0}% Complete`"></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bank Accounts Tab -->
+                <div x-show="activeTab === 'bank'" x-cloak class="p-6">
+                    <h2 class="text-2xl font-bold text-gray-900 mb-6 flex items-center">
+                        <span class="ethiopian-star text-2xl mr-2">★</span>
+                        Bank Accounts
+                    </h2>
+                    <div class="text-center py-12">
+                        <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path>
+                        </svg>
+                        <h3 class="mt-4 text-lg font-medium text-gray-900">Bank Integration Coming Soon</h3>
+                        <p class="mt-2 text-gray-600">Connect your Ethiopian bank accounts for streamlined payments.</p>
+                    </div>
+                </div>
+
+                <!-- Taxes Tab -->
+                <div x-show="activeTab === 'taxes'" x-cloak class="p-6">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-2xl font-bold text-gray-900 flex items-center">
+                            <span class="ethiopian-star text-2xl mr-2">★</span>
+                            Tax Obligations
+                        </h2>
+                        <button @click="loadTaxes()" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-md text-sm font-medium">
+                            Refresh
+                        </button>
+                    </div>
+                    
+                    <div id="taxesList" class="space-y-4">
+                        <!-- Taxes will be loaded here -->
+                    </div>
+                </div>
+
+                <!-- Bills Tab -->
+                <div x-show="activeTab === 'bills'" x-cloak class="p-6">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-2xl font-bold text-gray-900 flex items-center">
+                            <span class="ethiopian-star text-2xl mr-2">★</span>
+                            Utility Bills
+                        </h2>
+                        <button @click="loadBills()" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-md text-sm font-medium">
+                            Refresh
+                        </button>
+                    </div>
+                    
+                    <div id="billsList" class="space-y-4">
+                        <!-- Bills will be loaded here -->
+                    </div>
+                </div>
+
+                <!-- Summons Tab -->
+                <div x-show="activeTab === 'summons'" x-cloak class="p-6">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-2xl font-bold text-gray-900 flex items-center">
+                            <span class="ethiopian-star text-2xl mr-2">★</span>
+                            Court Summons
+                        </h2>
+                        <button @click="loadSummons()" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-md text-sm font-medium">
+                            Refresh
+                        </button>
+                    </div>
+                    
+                    <div id="summonsList" class="space-y-4">
+                        <!-- Summons will be loaded here -->
+                    </div>
+                </div>
+
+                <!-- Penalties Tab -->
+                <div x-show="activeTab === 'penalties'" x-cloak class="p-6">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-2xl font-bold text-gray-900 flex items-center">
+                            <span class="ethiopian-star text-2xl mr-2">★</span>
+                            Traffic & Legal Penalties
+                        </h2>
+                        <button @click="loadPenalties()" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-md text-sm font-medium">
+                            Refresh
+                        </button>
+                    </div>
+                    
+                    <div id="penaltiesList" class="space-y-4">
+                        <!-- Penalties will be loaded here -->
+                    </div>
+                </div>
+
+                <!-- Credentials Tab -->
+                <div x-show="activeTab === 'credentials'" x-cloak class="p-6">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-2xl font-bold text-gray-900 flex items-center">
+                            <span class="ethiopian-star text-2xl mr-2">★</span>
+                            Digital Credentials
+                        </h2>
+                        <button @click="loadCredentials()" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-md text-sm font-medium">
+                            Refresh
+                        </button>
+                    </div>
+                    
+                    <div id="credentialsList" class="space-y-4">
+                        <!-- Credentials will be loaded here -->
+                    </div>
+                </div>
+
+                <!-- Settings Tab -->
+                <div x-show="activeTab === 'settings'" x-cloak class="p-6">
+                    <h2 class="text-2xl font-bold text-gray-900 mb-6 flex items-center">
+                        <span class="ethiopian-star text-2xl mr-2">★</span>
+                        Account Settings
+                    </h2>
+                    
+                    <!-- Photo Upload Section -->
+                    <div class="space-y-6">
+                        <div class="bg-gray-50 p-6 rounded-lg">
+                            <h3 class="text-lg font-semibold text-gray-900 mb-4">Profile Photo</h3>
+                            
+                            <!-- Camera Section -->
+                            <div class="space-y-4">
+                                <div class="video-container">
+                                    <video id="cameraVideo" class="w-full h-64 bg-black rounded-lg" style="display: none;"></video>
+                                    <canvas id="cameraCanvas" class="video-overlay w-full h-64 rounded-lg" style="display: none;"></canvas>
+                                    <div id="faceIndicator" class="face-indicator rounded" style="display: none;"></div>
+                                </div>
+                                
+                                <div class="flex justify-center space-x-4">
+                                    <button id="startCameraBtn" class="bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-md font-medium flex items-center space-x-2">
+                                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                                            <path fill-rule="evenodd" d="M4 5a2 2 0 00-2 2v6a2 2 0 002 2h12a2 2 0 002-2V7a2 2 0 00-2-2h-1.586l-.707-.707A1 1 0 0013 4H7a1 1 0 00-.707.293L5.586 5H4zm6 9a3 3 0 100-6 3 3 0 000 6z" clip-rule="evenodd"></path>
+                                        </svg>
+                                        <span>Open Camera</span>
+                                    </button>
+                                    
+                                    <button id="captureBtn" class="bg-yellow-600 hover:bg-yellow-700 text-white px-6 py-3 rounded-md font-medium" style="display: none;">
+                                        📸 Capture Photo
+                                    </button>
+                                    
+                                    <button id="stopCameraBtn" class="bg-red-600 hover:bg-red-700 text-white px-6 py-3 rounded-md font-medium" style="display: none;">
+                                        Stop Camera
+                                    </button>
+                                </div>
+                                
+                                <!-- File Upload Alternative -->
+                                <div class="text-center">
+                                    <div class="border-2 border-dashed border-gray-300 rounded-lg p-6">
+                                        <svg class="mx-auto h-12 w-12 text-gray-400" stroke="currentColor" fill="none" viewBox="0 0 48 48">
+                                            <path d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8m-12 4h.02" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                                        </svg>
+                                        <div class="mt-4">
+                                            <label for="photoFile" class="cursor-pointer">
+                                                <span class="mt-2 block text-sm font-medium text-gray-900">Upload a photo</span>
+                                                <input id="photoFile" type="file" accept="image/*" class="sr-only">
+                                            </label>
+                                            <p class="mt-1 text-xs text-gray-500">PNG, JPG, GIF up to 10MB</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Upload Status -->
+                                <div id="uploadStatus" class="hidden"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Get JWT token from localStorage
+        const token = localStorage.getItem('access_token');
+        const BASE_URL = window.location.origin;
+        
+        if (!token) {
+            window.location.href = '/dashboard/login-page';
+        }
+
+        // User info component
+        function userInfo() {
+            return {
+                fullName: 'Loading...',
+                email: 'Loading...',
+                
+                async loadUserInfo() {
+                    try {
+                        const response = await fetch('/dashboard/', {
+                            headers: { 'Authorization': `Bearer ${token}` }
+                        });
+                        
+                        if (response.ok) {
+                            const data = await response.json();
+                            const profile = data.user?.profile || {};
+                            this.fullName = `${profile.first_name || ''} ${profile.last_name || ''}`.trim() || 'User';
+                            this.email = data.user?.email || '';
+                        }
+                    } catch (error) {
+                        console.error('Failed to load user info:', error);
+                    }
+                }
+            }
+        }
+
+        // Profile data component
+        function profileData() {
+            return {
+                profile: {},
+                
+                async loadProfile() {
+                    try {
+                        const response = await fetch('/dashboard/', {
+                            headers: { 'Authorization': `Bearer ${token}` }
+                        });
+                        
+                        if (response.ok) {
+                            const data = await response.json();
+                            const user = data.user || {};
+                            const userProfile = user.profile || {};
+                            
+                            this.profile = {
+                                full_name: `${userProfile.first_name || ''} ${userProfile.last_name || ''}`.trim(),
+                                email: user.email,
+                                national_id: userProfile.national_id,
+                                did_id: user.did_id,
+                                date_of_birth: userProfile.date_of_birth,
+                                city: userProfile.city,
+                                is_verified: user.is_verified,
+                                has_photo: !!userProfile.face_hash,
+                                completion_percentage: data.profile_completion?.percentage || 0
+                            };
+                        }
+                    } catch (error) {
+                        console.error('Failed to load profile:', error);
+                    }
+                }
+            }
+        }
+
+        // Main citizen portal component
+        function citizenPortal() {
+            return {
+                activeTab: 'profile',
+                taxesCount: 0,
+                billsCount: 0,
+                summonsCount: 0,
+                penaltiesCount: 0,
+                credentialsCount: 0,
+
+                async init() {
+                    // Load counts for all tabs
+                    await this.loadCounts();
+                },
+
+                async loadCounts() {
+                    try {
+                        const [taxes, bills, summons, penalties, credentials] = await Promise.all([
+                            this.fetchData('/government/taxes'),
+                            this.fetchData('/government/bills'),
+                            this.fetchData('/government/summons'),
+                            this.fetchData('/government/penalties'),
+                            this.fetchData('/dashboard/credentials')
+                        ]);
+
+                        this.taxesCount = taxes.length || 0;
+                        this.billsCount = bills.length || 0;
+                        this.summonsCount = summons.length || 0;
+                        this.penaltiesCount = penalties.length || 0;
+                        this.credentialsCount = credentials.length || 0;
+                    } catch (error) {
+                        console.error('Failed to load counts:', error);
+                    }
+                },
+
+                async fetchData(endpoint) {
+                    try {
+                        const response = await fetch(endpoint, {
+                            headers: { 'Authorization': `Bearer ${token}` }
+                        });
+                        
+                        if (response.ok) {
+                            const data = await response.json();
+                            return data.taxes || data.bills || data.summons || data.penalties || data.credentials || [];
+                        }
+                        return [];
+                    } catch (error) {
+                        console.error(`Failed to fetch ${endpoint}:`, error);
+                        return [];
+                    }
+                },
+
+                async loadTaxes() {
+                    const taxes = await this.fetchData('/government/taxes');
+                    this.renderTaxes(taxes);
+                },
+
+                async loadBills() {
+                    const bills = await this.fetchData('/government/bills');
+                    this.renderBills(bills);
+                },
+
+                async loadSummons() {
+                    const summons = await this.fetchData('/government/summons');
+                    this.renderSummons(summons);
+                },
+
+                async loadPenalties() {
+                    const penalties = await this.fetchData('/government/penalties');
+                    this.renderPenalties(penalties);
+                },
+
+                async loadCredentials() {
+                    const credentials = await this.fetchData('/dashboard/credentials');
+                    this.renderCredentials(credentials);
+                },
+
+                renderTaxes(taxes) {
+                    const container = document.getElementById('taxesList');
+                    if (taxes.length === 0) {
+                        container.innerHTML = '<div class="text-center py-8 text-gray-500">No tax obligations found.</div>';
+                        return;
+                    }
+
+                    container.innerHTML = taxes.map(tax => `
+                        <div class="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <h3 class="font-semibold text-gray-900">${tax.tax_type || 'Tax Payment'}</h3>
+                                    <p class="text-gray-600 text-sm">${tax.description || ''}</p>
+                                    <p class="text-sm text-gray-500">Due: ${this.formatDate(tax.due_date)}</p>
+                                </div>
+                                <div class="text-right">
+                                    <div class="text-lg font-bold text-gray-900">${tax.amount} ${tax.currency || 'ETB'}</div>
+                                    <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full ${this.getStatusColor(tax.status)}">
+                                        ${tax.status}
+                                    </span>
+                                    ${tax.status === 'unpaid' ? `<button onclick="payTax('${tax._id}')" class="mt-2 bg-green-600 hover:bg-green-700 text-white px-3 py-1 rounded text-sm">Pay Now</button>` : ''}
+                                </div>
+                            </div>
+                        </div>
+                    `).join('');
+                },
+
+                renderBills(bills) {
+                    const container = document.getElementById('billsList');
+                    if (bills.length === 0) {
+                        container.innerHTML = '<div class="text-center py-8 text-gray-500">No bills found.</div>';
+                        return;
+                    }
+
+                    container.innerHTML = bills.map(bill => `
+                        <div class="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <h3 class="font-semibold text-gray-900">${bill.bill_type || 'Utility Bill'}</h3>
+                                    <p class="text-gray-600 text-sm">${bill.description || ''}</p>
+                                    <p class="text-sm text-gray-500">Due: ${this.formatDate(bill.due_date)}</p>
+                                </div>
+                                <div class="text-right">
+                                    <div class="text-lg font-bold text-gray-900">${bill.amount} ${bill.currency || 'ETB'}</div>
+                                    <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full ${this.getStatusColor(bill.status)}">
+                                        ${bill.status}
+                                    </span>
+                                    ${bill.status === 'unpaid' ? `<button onclick="payBill('${bill._id}')" class="mt-2 bg-yellow-600 hover:bg-yellow-700 text-white px-3 py-1 rounded text-sm">Pay Now</button>` : ''}
+                                </div>
+                            </div>
+                        </div>
+                    `).join('');
+                },
+
+                renderSummons(summons) {
+                    const container = document.getElementById('summonsList');
+                    if (summons.length === 0) {
+                        container.innerHTML = '<div class="text-center py-8 text-gray-500">No court summons found.</div>';
+                        return;
+                    }
+
+                    container.innerHTML = summons.map(summon => `
+                        <div class="border border-red-200 rounded-lg p-4 hover:shadow-md transition-shadow bg-red-50">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <h3 class="font-semibold text-gray-900">${summon.summons_type || 'Court Summons'}</h3>
+                                    <p class="text-gray-600 text-sm">${summon.description || ''}</p>
+                                    <p class="text-sm text-gray-500">Court Date: ${this.formatDate(summon.court_date)}</p>
+                                    <p class="text-sm text-gray-500">Location: ${summon.location || 'TBD'}</p>
+                                </div>
+                                <div class="text-right">
+                                    <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full ${this.getStatusColor(summon.status)}">
+                                        ${summon.status}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('');
+                },
+
+                renderPenalties(penalties) {
+                    const container = document.getElementById('penaltiesList');
+                    if (penalties.length === 0) {
+                        container.innerHTML = '<div class="text-center py-8 text-gray-500">No penalties found.</div>';
+                        return;
+                    }
+
+                    container.innerHTML = penalties.map(penalty => `
+                        <div class="border border-red-200 rounded-lg p-4 hover:shadow-md transition-shadow">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <h3 class="font-semibold text-gray-900">${penalty.penalty_type || 'Penalty'}</h3>
+                                    <p class="text-gray-600 text-sm">${penalty.description || ''}</p>
+                                    <p class="text-sm text-gray-500">Due: ${this.formatDate(penalty.due_date)}</p>
+                                </div>
+                                <div class="text-right">
+                                    <div class="text-lg font-bold text-gray-900">${penalty.amount} ${penalty.currency || 'ETB'}</div>
+                                    <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full ${this.getStatusColor(penalty.status)}">
+                                        ${penalty.status}
+                                    </span>
+                                    ${penalty.status === 'unpaid' ? `<button onclick="payPenalty('${penalty._id}')" class="mt-2 bg-red-600 hover:bg-red-700 text-white px-3 py-1 rounded text-sm">Pay Now</button>` : ''}
+                                </div>
+                            </div>
+                        </div>
+                    `).join('');
+                },
+
+                renderCredentials(credentials) {
+                    const container = document.getElementById('credentialsList');
+                    if (credentials.length === 0) {
+                        container.innerHTML = '<div class="text-center py-8 text-gray-500">No credentials found.</div>';
+                        return;
+                    }
+
+                    container.innerHTML = credentials.map(cred => `
+                        <div class="border border-blue-200 rounded-lg p-4 hover:shadow-md transition-shadow bg-blue-50">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <h3 class="font-semibold text-gray-900">${cred.title || 'Digital Credential'}</h3>
+                                    <p class="text-gray-600 text-sm">${cred.type || ''}</p>
+                                    <p class="text-sm text-gray-500">Issued: ${this.formatDate(cred.issue_date)}</p>
+                                    <p class="text-sm text-gray-500">Issuer: ${cred.issuer || 'Government Authority'}</p>
+                                </div>
+                                <div class="text-right">
+                                    <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full ${this.getStatusColor(cred.status)}">
+                                        ${cred.status}
+                                    </span>
+                                    ${cred.verification_count > 0 ? `<p class="text-xs text-gray-500 mt-1">Verified ${cred.verification_count} times</p>` : ''}
+                                </div>
+                            </div>
+                        </div>
+                    `).join('');
+                },
+
+                getStatusColor(status) {
+                    const colors = {
+                        'paid': 'bg-green-100 text-green-800',
+                        'unpaid': 'bg-red-100 text-red-800',
+                        'pending': 'bg-yellow-100 text-yellow-800',
+                        'active': 'bg-green-100 text-green-800',
+                        'revoked': 'bg-red-100 text-red-800',
+                        'expired': 'bg-gray-100 text-gray-800',
+                        'completed': 'bg-green-100 text-green-800'
+                    };
+                    return colors[status] || 'bg-gray-100 text-gray-800';
+                },
+
+                formatDate(dateString) {
+                    if (!dateString) return 'Not set';
+                    try {
+                        return new Date(dateString).toLocaleDateString();
+                    } catch {
+                        return dateString;
+                    }
+                }
+            }
+        }
+
+        // Payment functions
+        async function payTax(taxId) {
+            try {
+                const response = await fetch(`/government/tax/${taxId}/pay`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                if (response.ok) {
+                    alert('Tax payment successful!');
+                    location.reload();
+                } else {
+                    alert('Payment failed. Please try again.');
+                }
+            } catch (error) {
+                console.error('Payment error:', error);
+                alert('Payment failed. Please try again.');
+            }
+        }
+
+        async function payBill(billId) {
+            try {
+                const response = await fetch(`/government/bill/${billId}/pay`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                if (response.ok) {
+                    alert('Bill payment successful!');
+                    location.reload();
+                } else {
+                    alert('Payment failed. Please try again.');
+                }
+            } catch (error) {
+                console.error('Payment error:', error);
+                alert('Payment failed. Please try again.');
+            }
+        }
+
+        async function payPenalty(penaltyId) {
+            try {
+                const response = await fetch(`/government/penalty/${penaltyId}/pay`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                if (response.ok) {
+                    alert('Penalty payment successful!');
+                    location.reload();
+                } else {
+                    alert('Payment failed. Please try again.');
+                }
+            } catch (error) {
+                console.error('Payment error:', error);
+                alert('Payment failed. Please try again.');
+            }
+        }
+
+        // Camera functionality
+        let stream = null;
+        let faceDetectionInterval = null;
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const startCameraBtn = document.getElementById('startCameraBtn');
+            const stopCameraBtn = document.getElementById('stopCameraBtn');
+            const captureBtn = document.getElementById('captureBtn');
+            const video = document.getElementById('cameraVideo');
+            const canvas = document.getElementById('cameraCanvas');
+            const faceIndicator = document.getElementById('faceIndicator');
+            const photoFile = document.getElementById('photoFile');
+            const uploadStatus = document.getElementById('uploadStatus');
+
+            startCameraBtn.addEventListener('click', async () => {
+                try {
+                    stream = await navigator.mediaDevices.getUserMedia({
+                        video: { width: 400, height: 300 }
+                    });
+                    
+                    video.srcObject = stream;
+                    video.style.display = 'block';
+                    canvas.style.display = 'block';
+                    
+                    startCameraBtn.style.display = 'none';
+                    stopCameraBtn.style.display = 'inline-block';
+                    captureBtn.style.display = 'inline-block';
+                    
+                    video.play();
+                    startFaceDetection();
+                    
+                } catch (error) {
+                    console.error('Camera access error:', error);
+                    alert('Camera access denied or not available.');
+                }
+            });
+
+            stopCameraBtn.addEventListener('click', () => {
+                stopCamera();
+            });
+
+            captureBtn.addEventListener('click', () => {
+                capturePhoto();
+            });
+
+            photoFile.addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (file) {
+                    uploadPhotoFile(file);
+                }
+            });
+
+            function startFaceDetection() {
+                // Simple face detection simulation
+                // In production, you'd use OpenCV.js or a face detection library
+                faceDetectionInterval = setInterval(() => {
+                    if (video.videoWidth > 0) {
+                        // Simulate face detection by showing indicator
+                        faceIndicator.style.display = 'block';
+                        faceIndicator.style.left = '50px';
+                        faceIndicator.style.top = '50px';
+                        faceIndicator.style.width = '200px';
+                        faceIndicator.style.height = '200px';
+                    }
+                }, 1000);
+            }
+
+            function stopCamera() {
+                if (stream) {
+                    stream.getTracks().forEach(track => track.stop());
+                    stream = null;
+                }
+                
+                if (faceDetectionInterval) {
+                    clearInterval(faceDetectionInterval);
+                    faceDetectionInterval = null;
+                }
+                
+                video.style.display = 'none';
+                canvas.style.display = 'none';
+                faceIndicator.style.display = 'none';
+                
+                startCameraBtn.style.display = 'inline-block';
+                stopCameraBtn.style.display = 'none';
+                captureBtn.style.display = 'none';
+            }
+
+            function capturePhoto() {
+                const context = canvas.getContext('2d');
+                canvas.width = video.videoWidth;
+                canvas.height = video.videoHeight;
+                
+                context.drawImage(video, 0, 0);
+                
+                canvas.toBlob(async (blob) => {
+                    const formData = new FormData();
+                    formData.append('photo', blob, 'capture.jpg');
+                    
+                    await uploadPhoto(formData);
+                }, 'image/jpeg', 0.8);
+            }
+
+            async function uploadPhotoFile(file) {
+                const formData = new FormData();
+                formData.append('photo', file);
+                await uploadPhoto(formData);
+            }
+
+            async function uploadPhoto(formData) {
+                try {
+                    uploadStatus.className = 'text-blue-600';
+                    uploadStatus.textContent = 'Uploading and processing...';
+                    uploadStatus.classList.remove('hidden');
+
+                    const response = await fetch('/auth/upload-photo', {
+                        method: 'POST',
+                        headers: {
+                            'Authorization': `Bearer ${token}`
+                        },
+                        body: formData
+                    });
+
+                    const result = await response.json();
+
+                    if (result.status === 'success') {
+                        uploadStatus.className = 'text-green-600';
+                        uploadStatus.textContent = 'Photo uploaded successfully! Face detected and processed.';
+                        
+                        if (stream) {
+                            stopCamera();
+                        }
+                        
+                        setTimeout(() => {
+                            uploadStatus.classList.add('hidden');
+                        }, 3000);
+                        
+                    } else {
+                        throw new Error(result.message || 'Upload failed');
+                    }
+
+                } catch (error) {
+                    uploadStatus.className = 'text-red-600';
+                    uploadStatus.textContent = `Upload failed: ${error.message}`;
+                }
+            }
+
+            // Logout functionality
+            document.getElementById('logoutBtn').addEventListener('click', async () => {
+                try {
+                    await fetch('/auth/logout', {
+                        method: 'POST',
+                        headers: {
+                            'Authorization': `Bearer ${token}`,
+                            'Content-Type': 'application/json'
+                        }
+                    });
+                } catch (error) {
+                    console.error('Logout error:', error);
+                } finally {
+                    localStorage.removeItem('access_token');
+                    window.location.href = '/dashboard/login-page';
+                }
+            });
+        });
+    </script>
+</body>
+</html>

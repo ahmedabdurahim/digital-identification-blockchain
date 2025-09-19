@@ -1,0 +1,100 @@
+version: '3'
+
+services:
+  # Indy Node Pool (4 validators)
+  webserver:
+    image: ghcr.io/bcgov/von-network:sha-8d13c3b
+    command: [
+      './scripts/start_webserver.sh'
+    ]
+    environment:
+      - DOCKERHOST=${DOCKERHOST}
+      - LOG_LEVEL=${LOG_LEVEL}
+      - RUST_LOG=${RUST_LOG}
+    ports:
+      - ${WEB_SERVER_HOST_PORT:-9000}:8000
+    volumes:
+      - webserver-cli:/home/indy/.indy-cli
+      - webserver-ledger:/home/indy/ledger
+    networks:
+      - von_von
+
+  node1:
+    image: ghcr.io/bcgov/von-network:sha-8d13c3b
+    command: [
+      './scripts/start_node.sh', '1'
+    ]
+    networks:
+      - von_von
+    ports:
+      - 9701:9701
+      - 9702:9702
+    environment:
+      - DOCKERHOST=${DOCKERHOST}
+      - LOG_LEVEL=${LOG_LEVEL}
+      - RUST_LOG=${RUST_LOG}
+    volumes:
+      - node1-data:/home/indy/ledger
+
+  node2:
+    image: ghcr.io/bcgov/von-network:sha-8d13c3b
+    command: [
+      './scripts/start_node.sh', '2'
+    ]
+    networks:
+      - von_von
+    ports:
+      - 9703:9703
+      - 9704:9704
+    environment:
+      - DOCKERHOST=${DOCKERHOST}
+      - LOG_LEVEL=${LOG_LEVEL}
+      - RUST_LOG=${RUST_LOG}
+    volumes:
+      - node2-data:/home/indy/ledger
+
+  node3:
+    image: ghcr.io/bcgov/von-network:sha-8d13c3b
+    command: [
+      './scripts/start_node.sh', '3'
+    ]
+    networks:
+      - von_von
+    ports:
+      - 9705:9705
+      - 9706:9706
+    environment:
+      - DOCKERHOST=${DOCKERHOST}
+      - LOG_LEVEL=${LOG_LEVEL}
+      - RUST_LOG=${RUST_LOG}
+    volumes:
+      - node3-data:/home/indy/ledger
+
+  node4:
+    image: ghcr.io/bcgov/von-network:sha-8d13c3b
+    command: [
+      './scripts/start_node.sh', '4'
+    ]
+    networks:
+      - von_von
+    ports:
+      - 9707:9707
+      - 9708:9708
+    environment:
+      - DOCKERHOST=${DOCKERHOST}
+      - LOG_LEVEL=${LOG_LEVEL}
+      - RUST_LOG=${RUST_LOG}
+    volumes:
+      - node4-data:/home/indy/ledger
+
+networks:
+  von_von:
+    external: false
+
+volumes:
+  webserver-cli:
+  webserver-ledger:
+  node1-data:
+  node2-data:
+  node3-data:
+  node4-data: 

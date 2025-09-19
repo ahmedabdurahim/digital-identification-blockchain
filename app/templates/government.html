@@ -1,0 +1,314 @@
+{% extends "base.html" %}
+
+{% block title %}Government Services - Digital Identity Platform{% endblock %}
+
+{% block main_class %}min-h-screen bg-gray-50 py-12{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <!-- Header -->
+    <div class="text-center mb-12">
+        <div class="mx-auto h-16 w-16 bg-ethiopia-green rounded-full flex items-center justify-center mb-6">
+            <i class="fas fa-university text-white text-2xl"></i>
+        </div>
+        <h1 class="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
+            Government Services
+        </h1>
+        <p class="text-xl text-gray-600 max-w-3xl mx-auto">
+            Access official Ethiopian government services with your digital identity. 
+            Secure, efficient, and available 24/7.
+        </p>
+    </div>
+
+    <!-- Service Categories -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-12">
+        <!-- Identity Services -->
+        <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 hover:shadow-md transition-shadow">
+            <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mb-4">
+                <i class="fas fa-id-card text-blue-600 text-xl"></i>
+            </div>
+            <h3 class="text-xl font-bold text-gray-900 mb-3">Identity Services</h3>
+            <p class="text-gray-600 mb-4">
+                Manage your official identification documents and certificates.
+            </p>
+            <ul class="space-y-2 text-sm text-gray-600">
+                <li class="flex items-center">
+                    <i class="fas fa-check text-green-600 mr-2"></i>
+                    Digital ID Cards
+                </li>
+                <li class="flex items-center">
+                    <i class="fas fa-check text-green-600 mr-2"></i>
+                    Birth Certificates
+                </li>
+                <li class="flex items-center">
+                    <i class="fas fa-check text-green-600 mr-2"></i>
+                    Citizenship Documents
+                </li>
+                <li class="flex items-center">
+                    <i class="fas fa-check text-green-600 mr-2"></i>
+                    Passport Applications
+                </li>
+            </ul>
+        </div>
+
+        <!-- Business Services -->
+        <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 hover:shadow-md transition-shadow">
+            <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mb-4">
+                <i class="fas fa-briefcase text-green-600 text-xl"></i>
+            </div>
+            <h3 class="text-xl font-bold text-gray-900 mb-3">Business Services</h3>
+            <p class="text-gray-600 mb-4">
+                Register and manage business operations with government authorities.
+            </p>
+            <ul class="space-y-2 text-sm text-gray-600">
+                <li class="flex items-center">
+                    <i class="fas fa-check text-green-600 mr-2"></i>
+                    Business Registration
+                </li>
+                <li class="flex items-center">
+                    <i class="fas fa-check text-green-600 mr-2"></i>
+                    Trade Licenses
+                </li>
+                <li class="flex items-center">
+                    <i class="fas fa-check text-green-600 mr-2"></i>
+                    Tax Registration
+                </li>
+                <li class="flex items-center">
+                    <i class="fas fa-check text-green-600 mr-2"></i>
+                    Import/Export Permits
+                </li>
+            </ul>
+        </div>
+
+        <!-- Financial Services -->
+        <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 hover:shadow-md transition-shadow">
+            <div class="w-12 h-12 bg-yellow-100 rounded-lg flex items-center justify-center mb-4">
+                <i class="fas fa-coins text-yellow-600 text-xl"></i>
+            </div>
+            <h3 class="text-xl font-bold text-gray-900 mb-3">Financial Services</h3>
+            <p class="text-gray-600 mb-4">
+                Handle taxes, bills, and financial obligations to the government.
+            </p>
+            <ul class="space-y-2 text-sm text-gray-600">
+                <li class="flex items-center">
+                    <i class="fas fa-check text-green-600 mr-2"></i>
+                    Tax Filing & Payment
+                </li>
+                <li class="flex items-center">
+                    <i class="fas fa-check text-green-600 mr-2"></i>
+                    Utility Bills
+                </li>
+                <li class="flex items-center">
+                    <i class="fas fa-check text-green-600 mr-2"></i>
+                    Government Fees
+                </li>
+                <li class="flex items-center">
+                    <i class="fas fa-check text-green-600 mr-2"></i>
+                    Fine Payments
+                </li>
+            </ul>
+        </div>
+
+        <!-- Legal Services -->
+        <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 hover:shadow-md transition-shadow">
+            <div class="w-12 h-12 bg-red-100 rounded-lg flex items-center justify-center mb-4">
+                <i class="fas fa-gavel text-red-600 text-xl"></i>
+            </div>
+            <h3 class="text-xl font-bold text-gray-900 mb-3">Legal Services</h3>
+            <p class="text-gray-600 mb-4">
+                Access court documents, legal proceedings, and justice services.
+            </p>
+            <ul class="space-y-2 text-sm text-gray-600">
+                <li class="flex items-center">
+                    <i class="fas fa-check text-green-600 mr-2"></i>
+                    Court Summons
+                </li>
+                <li class="flex items-center">
+                    <i class="fas fa-check text-green-600 mr-2"></i>
+                    Legal Documents
+                </li>
+                <li class="flex items-center">
+                    <i class="fas fa-check text-green-600 mr-2"></i>
+                    Case Status
+                </li>
+                <li class="flex items-center">
+                    <i class="fas fa-check text-green-600 mr-2"></i>
+                    Legal Certificates
+                </li>
+            </ul>
+        </div>
+
+        <!-- Health Services -->
+        <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 hover:shadow-md transition-shadow">
+            <div class="w-12 h-12 bg-pink-100 rounded-lg flex items-center justify-center mb-4">
+                <i class="fas fa-heartbeat text-pink-600 text-xl"></i>
+            </div>
+            <h3 class="text-xl font-bold text-gray-900 mb-3">Health Services</h3>
+            <p class="text-gray-600 mb-4">
+                Manage health records, vaccination certificates, and medical documents.
+            </p>
+            <ul class="space-y-2 text-sm text-gray-600">
+                <li class="flex items-center">
+                    <i class="fas fa-check text-green-600 mr-2"></i>
+                    Vaccination Records
+                </li>
+                <li class="flex items-center">
+                    <i class="fas fa-check text-green-600 mr-2"></i>
+                    Health Insurance
+                </li>
+                <li class="flex items-center">
+                    <i class="fas fa-check text-green-600 mr-2"></i>
+                    Medical Certificates
+                </li>
+                <li class="flex items-center">
+                    <i class="fas fa-check text-green-600 mr-2"></i>
+                    Health Permits
+                </li>
+            </ul>
+        </div>
+
+        <!-- Education Services -->
+        <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 hover:shadow-md transition-shadow">
+            <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center mb-4">
+                <i class="fas fa-graduation-cap text-purple-600 text-xl"></i>
+            </div>
+            <h3 class="text-xl font-bold text-gray-900 mb-3">Education Services</h3>
+            <p class="text-gray-600 mb-4">
+                Access educational credentials, transcripts, and academic documents.
+            </p>
+            <ul class="space-y-2 text-sm text-gray-600">
+                <li class="flex items-center">
+                    <i class="fas fa-check text-green-600 mr-2"></i>
+                    Degree Verification
+                </li>
+                <li class="flex items-center">
+                    <i class="fas fa-check text-green-600 mr-2"></i>
+                    Transcripts
+                </li>
+                <li class="flex items-center">
+                    <i class="fas fa-check text-green-600 mr-2"></i>
+                    Professional Licenses
+                </li>
+                <li class="flex items-center">
+                    <i class="fas fa-check text-green-600 mr-2"></i>
+                    Certifications
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- How It Works -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-8 mb-12">
+        <h2 class="text-2xl font-bold text-gray-900 text-center mb-8">
+            How Digital Government Services Work
+        </h2>
+        
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+            <div class="text-center">
+                <div class="w-16 h-16 bg-ethiopia-green rounded-full flex items-center justify-center mx-auto mb-4">
+                    <span class="text-white font-bold text-xl">1</span>
+                </div>
+                <h3 class="font-bold text-gray-900 mb-2">Register</h3>
+                <p class="text-sm text-gray-600">Create your secure digital identity with biometric verification.</p>
+            </div>
+            
+            <div class="text-center">
+                <div class="w-16 h-16 bg-ethiopia-green rounded-full flex items-center justify-center mx-auto mb-4">
+                    <span class="text-white font-bold text-xl">2</span>
+                </div>
+                <h3 class="font-bold text-gray-900 mb-2">Login</h3>
+                <p class="text-sm text-gray-600">Access services with your secure credentials and digital ID.</p>
+            </div>
+            
+            <div class="text-center">
+                <div class="w-16 h-16 bg-ethiopia-green rounded-full flex items-center justify-center mx-auto mb-4">
+                    <span class="text-white font-bold text-xl">3</span>
+                </div>
+                <h3 class="font-bold text-gray-900 mb-2">Apply</h3>
+                <p class="text-sm text-gray-600">Submit applications and requests directly through the platform.</p>
+            </div>
+            
+            <div class="text-center">
+                <div class="w-16 h-16 bg-ethiopia-green rounded-full flex items-center justify-center mx-auto mb-4">
+                    <span class="text-white font-bold text-xl">4</span>
+                </div>
+                <h3 class="font-bold text-gray-900 mb-2">Receive</h3>
+                <p class="text-sm text-gray-600">Get digital documents and certificates instantly.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Benefits -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
+        <div class="bg-gradient-to-br from-ethiopia-green to-green-600 rounded-xl p-8 text-white">
+            <h3 class="text-2xl font-bold mb-4">For Citizens</h3>
+            <ul class="space-y-3">
+                <li class="flex items-center">
+                    <i class="fas fa-clock mr-3"></i>
+                    <span>24/7 service availability</span>
+                </li>
+                <li class="flex items-center">
+                    <i class="fas fa-mobile-alt mr-3"></i>
+                    <span>Mobile-friendly access</span>
+                </li>
+                <li class="flex items-center">
+                    <i class="fas fa-shield-alt mr-3"></i>
+                    <span>Secure digital identity</span>
+                </li>
+                <li class="flex items-center">
+                    <i class="fas fa-paper-plane mr-3"></i>
+                    <span>Instant document delivery</span>
+                </li>
+                <li class="flex items-center">
+                    <i class="fas fa-coins mr-3"></i>
+                    <span>Reduced processing fees</span>
+                </li>
+            </ul>
+        </div>
+        
+        <div class="bg-gradient-to-br from-blue-600 to-indigo-600 rounded-xl p-8 text-white">
+            <h3 class="text-2xl font-bold mb-4">For Government</h3>
+            <ul class="space-y-3">
+                <li class="flex items-center">
+                    <i class="fas fa-chart-line mr-3"></i>
+                    <span>Improved efficiency</span>
+                </li>
+                <li class="flex items-center">
+                    <i class="fas fa-database mr-3"></i>
+                    <span>Better data management</span>
+                </li>
+                <li class="flex items-center">
+                    <i class="fas fa-lock mr-3"></i>
+                    <span>Enhanced security</span>
+                </li>
+                <li class="flex items-center">
+                    <i class="fas fa-users mr-3"></i>
+                    <span>Improved citizen satisfaction</span>
+                </li>
+                <li class="flex items-center">
+                    <i class="fas fa-leaf mr-3"></i>
+                    <span>Paperless operations</span>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Call to Action -->
+    <div class="text-center bg-gray-900 rounded-xl p-8 text-white">
+        <h2 class="text-3xl font-bold mb-4">Ready to Access Government Services?</h2>
+        <p class="text-xl text-gray-300 mb-8 max-w-2xl mx-auto">
+            Join thousands of Ethiopian citizens already using digital government services.
+        </p>
+        <div class="flex flex-col sm:flex-row gap-4 justify-center">
+            <a href="/register" class="bg-ethiopia-green hover:bg-green-700 text-white px-8 py-4 rounded-lg text-lg font-semibold transition-colors">
+                <i class="fas fa-user-plus mr-2"></i>
+                Register Now
+            </a>
+            <a href="/login" class="border-2 border-white text-white hover:bg-white hover:text-gray-900 px-8 py-4 rounded-lg text-lg font-semibold transition-colors">
+                <i class="fas fa-sign-in-alt mr-2"></i>
+                Login to Dashboard
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %} 

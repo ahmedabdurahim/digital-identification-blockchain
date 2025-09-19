@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-gray-50">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Digital Identity Platform - Ethiopia{% endblock %}</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Custom Tailwind Configuration -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'ethiopia-green': '#00843D',
+                        'ethiopia-yellow': '#FFCB05',
+                        'ethiopia-red': '#ED2939'
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome for icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .gradient-bg { background: linear-gradient(135deg, #00843D 0%, #FFCB05 100%); }
+        .card-shadow { box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1); }
+    </style>
+</head>
+
+<body class="h-full">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-lg border-b border-gray-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <a href="/" class="flex items-center space-x-2">
+                        <div class="w-8 h-8 bg-ethiopia-green rounded-lg flex items-center justify-center">
+                            <i class="fas fa-id-card text-white text-sm"></i>
+                        </div>
+                        <span class="text-xl font-bold text-gray-900">Digital ID Ethiopia</span>
+                    </a>
+                </div>
+                
+                <div class="flex items-center space-x-4">
+                    {% block nav_links %}
+                    <a href="/" class="text-gray-700 hover:text-ethiopia-green px-3 py-2 rounded-md text-sm font-medium transition-colors">
+                        <i class="fas fa-home mr-1"></i> Home
+                    </a>
+                    <a href="/credentials" class="text-gray-700 hover:text-ethiopia-green px-3 py-2 rounded-md text-sm font-medium transition-colors">
+                        <i class="fas fa-certificate mr-1"></i> Verify Credentials
+                    </a>
+                    <a href="/government" class="text-gray-700 hover:text-ethiopia-green px-3 py-2 rounded-md text-sm font-medium transition-colors">
+                        <i class="fas fa-university mr-1"></i> Government Services
+                    </a>
+                    {% endblock %}
+                    
+                    <div class="flex items-center space-x-2">
+                        <a href="/login" class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-lg text-sm font-medium transition-colors">
+                            Login
+                        </a>
+                        <a href="/register" class="bg-ethiopia-green hover:bg-green-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors">
+                            Register
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- Mobile menu button -->
+                <div class="md:hidden flex items-center">
+                    <button id="mobile-menu-btn" class="text-gray-700 hover:text-ethiopia-green">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Mobile menu -->
+        <div id="mobile-menu" class="md:hidden hidden bg-white border-t border-gray-200">
+            <div class="px-2 pt-2 pb-3 space-y-1">
+                <a href="/" class="block px-3 py-2 text-gray-700 hover:text-ethiopia-green">Home</a>
+                <a href="/credentials" class="block px-3 py-2 text-gray-700 hover:text-ethiopia-green">Verify Credentials</a>
+                <a href="/government" class="block px-3 py-2 text-gray-700 hover:text-ethiopia-green">Government Services</a>
+                <a href="/login" class="block px-3 py-2 text-gray-700 hover:text-ethiopia-green">Login</a>
+                <a href="/register" class="block px-3 py-2 bg-ethiopia-green text-white rounded-lg">Register</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Alert Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="fixed top-20 right-4 z-50 space-y-2">
+                {% for category, message in messages %}
+                    <div class="alert-{{ category }} px-4 py-3 rounded-lg shadow-lg max-w-sm">
+                        <div class="flex items-center">
+                            {% if category == 'success' %}
+                                <i class="fas fa-check-circle text-green-600 mr-2"></i>
+                            {% elif category == 'error' %}
+                                <i class="fas fa-exclamation-circle text-red-600 mr-2"></i>
+                            {% elif category == 'warning' %}
+                                <i class="fas fa-exclamation-triangle text-yellow-600 mr-2"></i>
+                            {% else %}
+                                <i class="fas fa-info-circle text-blue-600 mr-2"></i>
+                            {% endif %}
+                            <span class="text-sm font-medium">{{ message }}</span>
+                            <button onclick="this.parentElement.parentElement.remove()" class="ml-2 text-gray-400 hover:text-gray-600">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <!-- Main Content -->
+    <main class="{% block main_class %}{% endblock %}">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-white mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div class="col-span-1 md:col-span-2">
+                    <div class="flex items-center space-x-2 mb-4">
+                        <div class="w-8 h-8 bg-ethiopia-green rounded-lg flex items-center justify-center">
+                            <i class="fas fa-id-card text-white text-sm"></i>
+                        </div>
+                        <span class="text-xl font-bold">Digital ID Ethiopia</span>
+                    </div>
+                    <p class="text-gray-400 max-w-md">
+                        Secure, decentralized digital identity platform for Ethiopian citizens. 
+                        Building trust through blockchain technology and verifiable credentials.
+                    </p>
+                </div>
+                
+                <div>
+                    <h3 class="text-lg font-semibold mb-4">Services</h3>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="/register" class="hover:text-white transition-colors">Citizen Registration</a></li>
+                        <li><a href="/credentials" class="hover:text-white transition-colors">Credential Verification</a></li>
+                        <li><a href="/government" class="hover:text-white transition-colors">Government Services</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h3 class="text-lg font-semibold mb-4">Support</h3>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="#" class="hover:text-white transition-colors">Help Center</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Privacy Policy</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Terms of Service</a></li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="border-t border-gray-800 pt-8 mt-8 text-center text-gray-400">
+                <p>&copy; 2025 Federal Democratic Republic of Ethiopia. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript -->
+    <script>
+        // Mobile menu toggle
+        document.getElementById('mobile-menu-btn').addEventListener('click', function() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        });
+
+        // Auto-hide alerts after 5 seconds
+        setTimeout(function() {
+            const alerts = document.querySelectorAll('[class*="alert-"]');
+            alerts.forEach(alert => {
+                alert.style.opacity = '0';
+                setTimeout(() => alert.remove(), 300);
+            });
+        }, 5000);
+    </script>
+
+    {% block scripts %}{% endblock %}
+
+    <style>
+        .alert-success { @apply bg-green-100 border border-green-200 text-green-800; }
+        .alert-error { @apply bg-red-100 border border-red-200 text-red-800; }
+        .alert-warning { @apply bg-yellow-100 border border-yellow-200 text-yellow-800; }
+        .alert-info { @apply bg-blue-100 border border-blue-200 text-blue-800; }
+    </style>
+</body>
+</html> 

@@ -1,0 +1,142 @@
+# Ethiopian Digital ID Portal - Git Ignore File
+
+# Test Files and Directories
+test*.py
+tests/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.coverage
+.pytest_cache
+htmlcov/
+
+# Python Virtual Environment
+venv/
+env/
+ENV/
+.venv/
+.env/
+
+# Environment Variables and Secrets
+.env
+.env.local
+.env.production
+*.key
+*.pem
+secrets/
+
+# IDE and Editor Files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# Blockchain and Wallet Data
+pool_transactions_genesis*
+.aries/
+wallets/
+*.wallet
+indy_client/
+
+# Docker and Container Files
+.docker/
+docker-compose.override.yml
+
+# Temporary and Cache Files
+*.tmp
+*.temp
+*.log
+logs/
+*.cache
+
+# Database Files
+*.db
+*.sqlite3
+database.json
+mongo_data/
+
+# Face Recognition Data
+face_data/
+*.npy
+embeddings/
+
+# Build and Distribution
+build/
+dist/
+*.egg-info/
+*.whl
+
+# Operating System Files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Jupyter Notebooks
+.ipynb_checkpoints/
+*.ipynb
+
+# Documentation Build
+docs/_build/
+site/
+
+# Backup Files
+*.backup
+*.bak
+*.old
+
+# Compiled Files
+*.com
+*.class
+*.dll
+*.exe
+*.o
+*.so
+
+# Package Files
+*.7z
+*.dmg
+*.gz
+*.iso
+*.jar
+*.rar
+*.tar
+*.zip
+
+# Runtime Files
+pid
+*.pid
+*.pid.lock
+
+# Coverage Reports
+coverage.xml
+*.cover
+.hypothesis/
+
+# Flask Session Files
+flask_session/
+sessions/
+
+# MongoDB Data
+data/
+mongo_data/
+
+# SSL Certificates
+*.crt
+*.key
+*.pem
+certificates/
+
+# Application Specific
+uploads/
+static/uploads/
+media/
+credentials_cache/ 

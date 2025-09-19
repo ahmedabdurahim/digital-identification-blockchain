@@ -1,0 +1,238 @@
+{% extends "base.html" %}
+
+{% block title %}Digital Identity Platform - Ethiopia{% endblock %}
+
+{% block main_class %}flex-1{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="relative gradient-bg overflow-hidden">
+    <div class="absolute inset-0 bg-black opacity-10"></div>
+    <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24">
+        <div class="text-center">
+            <h1 class="text-4xl md:text-6xl font-bold text-white mb-6">
+                Your Digital Identity,
+                <br>
+                <span class="text-ethiopia-yellow">Secured by Blockchain</span>
+            </h1>
+            <p class="text-xl md:text-2xl text-white opacity-90 mb-8 max-w-3xl mx-auto">
+                Join the future of digital identity in Ethiopia. Secure, verifiable, and decentralized credentials for every citizen.
+            </p>
+            <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                <a href="/register" class="bg-white text-ethiopia-green px-8 py-4 rounded-lg text-lg font-semibold hover:bg-gray-100 transition-colors shadow-lg">
+                    <i class="fas fa-user-plus mr-2"></i>
+                    Register as Citizen
+                </a>
+                <a href="/credentials" class="border-2 border-white text-white px-8 py-4 rounded-lg text-lg font-semibold hover:bg-white hover:text-ethiopia-green transition-colors">
+                    <i class="fas fa-search mr-2"></i>
+                    Verify Credentials
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Floating Cards -->
+    <div class="absolute top-20 left-10 hidden lg:block">
+        <div class="bg-white rounded-lg shadow-xl p-4 transform rotate-12 opacity-80">
+            <div class="flex items-center space-x-2">
+                <i class="fas fa-id-card text-ethiopia-green"></i>
+                <span class="text-sm font-medium">Digital ID</span>
+            </div>
+        </div>
+    </div>
+    <div class="absolute bottom-20 right-10 hidden lg:block">
+        <div class="bg-white rounded-lg shadow-xl p-4 transform -rotate-12 opacity-80">
+            <div class="flex items-center space-x-2">
+                <i class="fas fa-shield-alt text-ethiopia-green"></i>
+                <span class="text-sm font-medium">Secure</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="py-20 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center mb-16">
+            <h2 class="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
+                Why Choose Digital ID Ethiopia?
+            </h2>
+            <p class="text-xl text-gray-600 max-w-3xl mx-auto">
+                Experience the next generation of digital identity with cutting-edge security and convenience.
+            </p>
+        </div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <!-- Feature 1 -->
+            <div class="text-center p-8 rounded-xl hover:shadow-lg transition-shadow">
+                <div class="w-16 h-16 bg-ethiopia-green rounded-full flex items-center justify-center mx-auto mb-6">
+                    <i class="fas fa-shield-alt text-white text-2xl"></i>
+                </div>
+                <h3 class="text-xl font-bold text-gray-900 mb-4">Blockchain Security</h3>
+                <p class="text-gray-600">
+                    Your identity is secured by advanced blockchain technology, ensuring tamper-proof and verifiable credentials.
+                </p>
+            </div>
+            
+            <!-- Feature 2 -->
+            <div class="text-center p-8 rounded-xl hover:shadow-lg transition-shadow">
+                <div class="w-16 h-16 bg-ethiopia-green rounded-full flex items-center justify-center mx-auto mb-6">
+                    <i class="fas fa-mobile-alt text-white text-2xl"></i>
+                </div>
+                <h3 class="text-xl font-bold text-gray-900 mb-4">Mobile First</h3>
+                <p class="text-gray-600">
+                    Access your digital identity anytime, anywhere with our responsive web platform and mobile-friendly design.
+                </p>
+            </div>
+            
+            <!-- Feature 3 -->
+            <div class="text-center p-8 rounded-xl hover:shadow-lg transition-shadow">
+                <div class="w-16 h-16 bg-ethiopia-green rounded-full flex items-center justify-center mx-auto mb-6">
+                    <i class="fas fa-users text-white text-2xl"></i>
+                </div>
+                <h3 class="text-xl font-bold text-gray-900 mb-4">Government Integration</h3>
+                <p class="text-gray-600">
+                    Seamlessly interact with government services, receive official documents, and manage civic responsibilities.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Services Section -->
+<section class="py-20 bg-gray-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center mb-16">
+            <h2 class="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
+                Available Services
+            </h2>
+            <p class="text-xl text-gray-600">
+                Everything you need for digital identity management in one place.
+            </p>
+        </div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <!-- Service 1 -->
+            <div class="bg-white rounded-lg p-6 shadow-lg hover:shadow-xl transition-shadow">
+                <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mb-4">
+                    <i class="fas fa-id-card text-blue-600 text-xl"></i>
+                </div>
+                <h3 class="font-bold text-gray-900 mb-2">Digital ID Cards</h3>
+                <p class="text-gray-600 text-sm">Secure digital identity cards with biometric verification.</p>
+            </div>
+            
+            <!-- Service 2 -->
+            <div class="bg-white rounded-lg p-6 shadow-lg hover:shadow-xl transition-shadow">
+                <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mb-4">
+                    <i class="fas fa-certificate text-green-600 text-xl"></i>
+                </div>
+                <h3 class="font-bold text-gray-900 mb-2">Credentials</h3>
+                <p class="text-gray-600 text-sm">Issue and verify educational, professional, and government credentials.</p>
+            </div>
+            
+            <!-- Service 3 -->
+            <div class="bg-white rounded-lg p-6 shadow-lg hover:shadow-xl transition-shadow">
+                <div class="w-12 h-12 bg-yellow-100 rounded-lg flex items-center justify-center mb-4">
+                    <i class="fas fa-file-invoice text-yellow-600 text-xl"></i>
+                </div>
+                <h3 class="font-bold text-gray-900 mb-2">Bills & Payments</h3>
+                <p class="text-gray-600 text-sm">Receive and manage government bills, taxes, and official notices.</p>
+            </div>
+            
+            <!-- Service 4 -->
+            <div class="bg-white rounded-lg p-6 shadow-lg hover:shadow-xl transition-shadow">
+                <div class="w-12 h-12 bg-red-100 rounded-lg flex items-center justify-center mb-4">
+                    <i class="fas fa-gavel text-red-600 text-xl"></i>
+                </div>
+                <h3 class="font-bold text-gray-900 mb-2">Legal Documents</h3>
+                <p class="text-gray-600 text-sm">Access summons, court documents, and legal notifications.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="py-20 bg-ethiopia-green">
+    <div class="max-w-4xl mx-auto text-center px-4 sm:px-6 lg:px-8">
+        <h2 class="text-3xl md:text-4xl font-bold text-white mb-6">
+            Ready to Get Your Digital Identity?
+        </h2>
+        <p class="text-xl text-white opacity-90 mb-8">
+            Join thousands of Ethiopian citizens who have already secured their digital identity. 
+            Registration takes less than 5 minutes.
+        </p>
+        <div class="flex flex-col sm:flex-row gap-4 justify-center">
+            <a href="/register" class="bg-white text-ethiopia-green px-8 py-4 rounded-lg text-lg font-semibold hover:bg-gray-100 transition-colors shadow-lg">
+                <i class="fas fa-rocket mr-2"></i>
+                Start Registration
+            </a>
+            <a href="/login" class="border-2 border-white text-white px-8 py-4 rounded-lg text-lg font-semibold hover:bg-white hover:text-ethiopia-green transition-colors">
+                <i class="fas fa-sign-in-alt mr-2"></i>
+                Already Registered? Login
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Stats Section -->
+<section class="py-16 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+            <div>
+                <div class="text-3xl md:text-4xl font-bold text-ethiopia-green mb-2">50K+</div>
+                <div class="text-gray-600">Registered Citizens</div>
+            </div>
+            <div>
+                <div class="text-3xl md:text-4xl font-bold text-ethiopia-green mb-2">100K+</div>
+                <div class="text-gray-600">Credentials Issued</div>
+            </div>
+            <div>
+                <div class="text-3xl md:text-4xl font-bold text-ethiopia-green mb-2">99.9%</div>
+                <div class="text-gray-600">Uptime</div>
+            </div>
+            <div>
+                <div class="text-3xl md:text-4xl font-bold text-ethiopia-green mb-2">24/7</div>
+                <div class="text-gray-600">Support</div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Animate stats on scroll
+    function animateStats() {
+        const stats = document.querySelectorAll('[class*="text-3xl"][class*="font-bold"]');
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const target = entry.target;
+                    const finalValue = target.textContent;
+                    target.textContent = '0';
+                    
+                    // Simple counter animation
+                    let current = 0;
+                    const increment = parseInt(finalValue.replace(/[^0-9]/g, '')) / 50;
+                    const timer = setInterval(() => {
+                        current += increment;
+                        if (current >= parseInt(finalValue.replace(/[^0-9]/g, ''))) {
+                            target.textContent = finalValue;
+                            clearInterval(timer);
+                        } else {
+                            target.textContent = Math.floor(current) + finalValue.replace(/[0-9]/g, '');
+                        }
+                    }, 30);
+                    
+                    observer.unobserve(target);
+                }
+            });
+        });
+        
+        stats.forEach(stat => observer.observe(stat));
+    }
+    
+    // Initialize animations when page loads
+    document.addEventListener('DOMContentLoaded', animateStats);
+</script>
+{% endblock %} 

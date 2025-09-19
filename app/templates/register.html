@@ -1,0 +1,626 @@
+{% extends "base.html" %}
+
+{% block title %}Citizen Registration - Digital Identity Platform{% endblock %}
+
+{% block main_class %}min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl w-full space-y-8">
+    <!-- Header -->
+    <div class="text-center">
+        <div class="mx-auto h-16 w-16 bg-ethiopia-green rounded-full flex items-center justify-center">
+            <i class="fas fa-user-plus text-white text-2xl"></i>
+        </div>
+        <h2 class="mt-6 text-3xl font-bold text-gray-900">
+            Register as Ethiopian Citizen
+        </h2>
+        <p class="mt-2 text-sm text-gray-600">
+            Create your secure digital identity in minutes
+        </p>
+    </div>
+
+    <!-- Registration Form -->
+    <form id="registrationForm" class="mt-8 space-y-6 bg-white p-8 rounded-xl shadow-lg">
+        <div class="space-y-6">
+            <!-- Personal Information Section -->
+            <div class="border-b border-gray-200 pb-6">
+                <h3 class="text-lg font-medium text-gray-900 mb-4">
+                    <i class="fas fa-user mr-2 text-ethiopia-green"></i>
+                    Personal Information
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- First Name -->
+                    <div>
+                        <label for="firstName" class="block text-sm font-medium text-gray-700 mb-1">
+                            First Name *
+                        </label>
+                        <input 
+                            type="text" 
+                            id="firstName" 
+                            name="first_name" 
+                            required 
+                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-ethiopia-green focus:border-ethiopia-green transition-colors"
+                            placeholder="Enter your first name"
+                        >
+                        <div class="error-message text-red-600 text-xs mt-1 hidden"></div>
+                    </div>
+
+                    <!-- Middle Name -->
+                    <div>
+                        <label for="middleName" class="block text-sm font-medium text-gray-700 mb-1">
+                            Middle Name
+                        </label>
+                        <input 
+                            type="text" 
+                            id="middleName" 
+                            name="middle_name" 
+                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-ethiopia-green focus:border-ethiopia-green transition-colors"
+                            placeholder="Enter your middle name (optional)"
+                        >
+                    </div>
+
+                    <!-- Last Name -->
+                    <div>
+                        <label for="lastName" class="block text-sm font-medium text-gray-700 mb-1">
+                            Last Name *
+                        </label>
+                        <input 
+                            type="text" 
+                            id="lastName" 
+                            name="last_name" 
+                            required 
+                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-ethiopia-green focus:border-ethiopia-green transition-colors"
+                            placeholder="Enter your last name"
+                        >
+                        <div class="error-message text-red-600 text-xs mt-1 hidden"></div>
+                    </div>
+
+                    <!-- Date of Birth -->
+                    <div>
+                        <label for="dateOfBirth" class="block text-sm font-medium text-gray-700 mb-1">
+                            Date of Birth *
+                        </label>
+                        <input 
+                            type="date" 
+                            id="dateOfBirth" 
+                            name="date_of_birth" 
+                            required 
+                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-ethiopia-green focus:border-ethiopia-green transition-colors"
+                        >
+                        <div class="error-message text-red-600 text-xs mt-1 hidden"></div>
+                    </div>
+
+                    <!-- Gender -->
+                    <div>
+                        <label for="gender" class="block text-sm font-medium text-gray-700 mb-1">
+                            Gender *
+                        </label>
+                        <select 
+                            id="gender" 
+                            name="gender" 
+                            required 
+                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-ethiopia-green focus:border-ethiopia-green transition-colors"
+                        >
+                            <option value="">Select gender</option>
+                            <option value="M">Male</option>
+                            <option value="F">Female</option>
+                            <option value="Other">Other</option>
+                        </select>
+                        <div class="error-message text-red-600 text-xs mt-1 hidden"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Address Information Section -->
+            <div class="border-b border-gray-200 pb-6">
+                <h3 class="text-lg font-medium text-gray-900 mb-4">
+                    <i class="fas fa-map-marker-alt mr-2 text-ethiopia-green"></i>
+                    Address Information
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Street Address -->
+                    <div class="md:col-span-2">
+                        <label for="streetAddress" class="block text-sm font-medium text-gray-700 mb-1">
+                            Street Address
+                        </label>
+                        <input 
+                            type="text" 
+                            id="streetAddress" 
+                            name="street_address" 
+                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-ethiopia-green focus:border-ethiopia-green transition-colors"
+                            placeholder="Enter your street address"
+                        >
+                    </div>
+
+                    <!-- City -->
+                    <div>
+                        <label for="city" class="block text-sm font-medium text-gray-700 mb-1">
+                            City *
+                        </label>
+                        <input 
+                            type="text" 
+                            id="city" 
+                            name="city" 
+                            required 
+                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-ethiopia-green focus:border-ethiopia-green transition-colors"
+                            placeholder="Enter your city"
+                        >
+                        <div class="error-message text-red-600 text-xs mt-1 hidden"></div>
+                    </div>
+
+                    <!-- Region -->
+                    <div>
+                        <label for="region" class="block text-sm font-medium text-gray-700 mb-1">
+                            Region
+                        </label>
+                        <select 
+                            id="region" 
+                            name="region" 
+                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-ethiopia-green focus:border-ethiopia-green transition-colors"
+                        >
+                            <option value="">Select region</option>
+                            <option value="Addis Ababa">Addis Ababa</option>
+                            <option value="Amhara">Amhara</option>
+                            <option value="Oromia">Oromia</option>
+                            <option value="Tigray">Tigray</option>
+                            <option value="SNNP">Southern Nations, Nationalities, and Peoples</option>
+                            <option value="Sidama">Sidama</option>
+                            <option value="Afar">Afar</option>
+                            <option value="Somali">Somali</option>
+                            <option value="Benishangul-Gumuz">Benishangul-Gumuz</option>
+                            <option value="Gambela">Gambela</option>
+                            <option value="Harari">Harari</option>
+                            <option value="Dire Dawa">Dire Dawa</option>
+                        </select>
+                    </div>
+
+                    <!-- Postal Code -->
+                    <div>
+                        <label for="postalCode" class="block text-sm font-medium text-gray-700 mb-1">
+                            Postal Code
+                        </label>
+                        <input 
+                            type="text" 
+                            id="postalCode" 
+                            name="postal_code" 
+                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-ethiopia-green focus:border-ethiopia-green transition-colors"
+                            placeholder="Enter postal code"
+                        >
+                    </div>
+                </div>
+            </div>
+
+            <!-- Contact Information Section -->
+            <div class="border-b border-gray-200 pb-6">
+                <h3 class="text-lg font-medium text-gray-900 mb-4">
+                    <i class="fas fa-phone mr-2 text-ethiopia-green"></i>
+                    Contact Information
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Phone -->
+                    <div>
+                        <label for="phone" class="block text-sm font-medium text-gray-700 mb-1">
+                            Phone Number *
+                        </label>
+                        <input 
+                            type="tel" 
+                            id="phone" 
+                            name="phone" 
+                            required 
+                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-ethiopia-green focus:border-ethiopia-green transition-colors"
+                            placeholder="+251911234567"
+                            pattern="^\+251[0-9]{9}$"
+                        >
+                        <div class="error-message text-red-600 text-xs mt-1 hidden"></div>
+                        <p class="text-xs text-gray-500 mt-1">Format: +251911234567</p>
+                    </div>
+
+                    <!-- Email -->
+                    <div>
+                        <label for="email" class="block text-sm font-medium text-gray-700 mb-1">
+                            Email Address *
+                        </label>
+                        <input 
+                            type="email" 
+                            id="email" 
+                            name="email" 
+                            required 
+                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-ethiopia-green focus:border-ethiopia-green transition-colors"
+                            placeholder="your.email@example.com"
+                        >
+                        <div class="error-message text-red-600 text-xs mt-1 hidden"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Security Section -->
+            <div>
+                <h3 class="text-lg font-medium text-gray-900 mb-4">
+                    <i class="fas fa-lock mr-2 text-ethiopia-green"></i>
+                    Security
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Password -->
+                    <div>
+                        <label for="password" class="block text-sm font-medium text-gray-700 mb-1">
+                            Password *
+                        </label>
+                        <div class="relative">
+                            <input 
+                                type="password" 
+                                id="password" 
+                                name="password" 
+                                required 
+                                class="w-full px-3 py-2 pr-10 border border-gray-300 rounded-lg focus:ring-2 focus:ring-ethiopia-green focus:border-ethiopia-green transition-colors"
+                                placeholder="Create a strong password"
+                                minlength="8"
+                            >
+                            <button 
+                                type="button" 
+                                onclick="togglePassword('password')" 
+                                class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600"
+                            >
+                                <i class="fas fa-eye" id="password-eye"></i>
+                            </button>
+                        </div>
+                        <div class="error-message text-red-600 text-xs mt-1 hidden"></div>
+                        <div id="password-strength" class="mt-2 text-xs text-gray-500"></div>
+                    </div>
+
+                    <!-- Confirm Password -->
+                    <div>
+                        <label for="confirmPassword" class="block text-sm font-medium text-gray-700 mb-1">
+                            Confirm Password *
+                        </label>
+                        <div class="relative">
+                            <input 
+                                type="password" 
+                                id="confirmPassword" 
+                                name="confirm_password" 
+                                required 
+                                class="w-full px-3 py-2 pr-10 border border-gray-300 rounded-lg focus:ring-2 focus:ring-ethiopia-green focus:border-ethiopia-green transition-colors"
+                                placeholder="Confirm your password"
+                            >
+                            <button 
+                                type="button" 
+                                onclick="togglePassword('confirmPassword')" 
+                                class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600"
+                            >
+                                <i class="fas fa-eye" id="confirmPassword-eye"></i>
+                            </button>
+                        </div>
+                        <div class="error-message text-red-600 text-xs mt-1 hidden"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Terms and Conditions -->
+            <div class="flex items-start">
+                <div class="flex items-center h-5">
+                    <input 
+                        id="terms" 
+                        name="terms" 
+                        type="checkbox" 
+                        required 
+                        class="w-4 h-4 text-ethiopia-green bg-gray-100 border-gray-300 rounded focus:ring-ethiopia-green focus:ring-2"
+                    >
+                </div>
+                <div class="ml-3 text-sm">
+                    <label for="terms" class="text-gray-700">
+                        I agree to the 
+                        <a href="#" class="text-ethiopia-green hover:text-green-700 underline">Terms and Conditions</a> 
+                        and 
+                        <a href="#" class="text-ethiopia-green hover:text-green-700 underline">Privacy Policy</a>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <!-- Submit Button -->
+        <div>
+            <button 
+                type="submit" 
+                id="submitBtn"
+                class="group relative w-full flex justify-center py-3 px-4 border border-transparent text-lg font-medium rounded-lg text-white bg-ethiopia-green hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-ethiopia-green transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+                <span class="absolute left-0 inset-y-0 flex items-center pl-3">
+                    <i class="fas fa-user-plus text-green-500 group-hover:text-green-400"></i>
+                </span>
+                <span id="submitText">Create Digital Identity</span>
+                <i id="submitSpinner" class="fas fa-spinner fa-spin ml-2 hidden"></i>
+            </button>
+        </div>
+
+        <!-- Next Steps Info -->
+        <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
+            <div class="flex">
+                <div class="flex-shrink-0">
+                    <i class="fas fa-info-circle text-blue-400"></i>
+                </div>
+                <div class="ml-3">
+                    <h3 class="text-sm font-medium text-blue-800">
+                        Next Steps After Registration
+                    </h3>
+                    <div class="mt-2 text-sm text-blue-700">
+                        <ul class="list-disc list-inside space-y-1">
+                            <li>Take a photo for biometric verification</li>
+                            <li>Receive your unique National ID</li>
+                            <li>Access your digital identity dashboard</li>
+                            <li>Apply for government services online</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+
+    <!-- Login Link -->
+    <div class="text-center">
+        <p class="text-sm text-gray-600">
+            Already have an account? 
+            <a href="/login" class="font-medium text-ethiopia-green hover:text-green-700 transition-colors">
+                Sign in here
+            </a>
+        </p>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const API_BASE = '';
+
+// Form validation and submission
+document.getElementById('registrationForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    if (!validateForm()) {
+        return;
+    }
+    
+    const submitBtn = document.getElementById('submitBtn');
+    const submitText = document.getElementById('submitText');
+    const submitSpinner = document.getElementById('submitSpinner');
+    
+    // Show loading state
+    submitBtn.disabled = true;
+    submitText.textContent = 'Creating Account...';
+    submitSpinner.classList.remove('hidden');
+    
+    try {
+        const formData = new FormData(this);
+        const data = Object.fromEntries(formData.entries());
+        
+        // Remove confirm_password and terms from API call
+        delete data.confirm_password;
+        delete data.terms;
+        
+        const response = await fetch('/auth/register', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(data)
+        });
+        
+        const result = await response.json();
+        
+        if (response.ok) {
+            // Store token and user info
+            localStorage.setItem('token', result.token);
+            localStorage.setItem('user', JSON.stringify(result.user));
+            
+            // Show success message
+            showAlert('success', 'Registration successful! Redirecting to photo capture...');
+            
+            // Redirect to camera capture after 2 seconds
+            setTimeout(() => {
+                window.location.href = '/camera';
+            }, 2000);
+        } else {
+            showAlert('error', result.message || 'Registration failed. Please try again.');
+        }
+    } catch (error) {
+        showAlert('error', 'Network error. Please check your connection and try again.');
+        console.error('Registration error:', error);
+    } finally {
+        // Reset button state
+        submitBtn.disabled = false;
+        submitText.textContent = 'Create Digital Identity';
+        submitSpinner.classList.add('hidden');
+    }
+});
+
+// Form validation
+function validateForm() {
+    let isValid = true;
+    const fields = {
+        firstName: 'First name is required',
+        lastName: 'Last name is required',
+        dateOfBirth: 'Date of birth is required',
+        gender: 'Gender is required',
+        city: 'City is required',
+        phone: 'Valid phone number is required (+251XXXXXXXXX)',
+        email: 'Valid email address is required',
+        password: 'Password must be at least 8 characters',
+        confirmPassword: 'Passwords must match'
+    };
+    
+    // Clear previous errors
+    document.querySelectorAll('.error-message').forEach(el => {
+        el.classList.add('hidden');
+        el.textContent = '';
+    });
+    
+    // Validate each field
+    for (const [fieldId, message] of Object.entries(fields)) {
+        const field = document.getElementById(fieldId);
+        const errorDiv = field.parentNode.querySelector('.error-message');
+        
+        if (!field.value.trim()) {
+            showFieldError(field, errorDiv, message);
+            isValid = false;
+            continue;
+        }
+        
+        // Specific validations
+        if (fieldId === 'email' && !isValidEmail(field.value)) {
+            showFieldError(field, errorDiv, 'Please enter a valid email address');
+            isValid = false;
+        }
+        
+        if (fieldId === 'phone' && !isValidPhone(field.value)) {
+            showFieldError(field, errorDiv, 'Phone number must be in format +251XXXXXXXXX');
+            isValid = false;
+        }
+        
+        if (fieldId === 'dateOfBirth' && !isValidAge(field.value)) {
+            showFieldError(field, errorDiv, 'You must be at least 18 years old');
+            isValid = false;
+        }
+        
+        if (fieldId === 'password' && !isStrongPassword(field.value)) {
+            showFieldError(field, errorDiv, 'Password must contain at least 8 characters including uppercase, lowercase, and number');
+            isValid = false;
+        }
+        
+        if (fieldId === 'confirmPassword' && field.value !== document.getElementById('password').value) {
+            showFieldError(field, errorDiv, 'Passwords do not match');
+            isValid = false;
+        }
+    }
+    
+    // Check terms acceptance
+    if (!document.getElementById('terms').checked) {
+        showAlert('error', 'Please accept the Terms and Conditions to continue');
+        isValid = false;
+    }
+    
+    return isValid;
+}
+
+function showFieldError(field, errorDiv, message) {
+    field.classList.add('border-red-500');
+    errorDiv.textContent = message;
+    errorDiv.classList.remove('hidden');
+}
+
+function isValidEmail(email) {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}
+
+function isValidPhone(phone) {
+    return /^\+251[0-9]{9}$/.test(phone);
+}
+
+function isValidAge(dateOfBirth) {
+    const today = new Date();
+    const birthDate = new Date(dateOfBirth);
+    const age = today.getFullYear() - birthDate.getFullYear();
+    return age >= 18;
+}
+
+function isStrongPassword(password) {
+    return password.length >= 8 && 
+           /[A-Z]/.test(password) && 
+           /[a-z]/.test(password) && 
+           /[0-9]/.test(password);
+}
+
+// Password visibility toggle
+function togglePassword(fieldId) {
+    const field = document.getElementById(fieldId);
+    const eye = document.getElementById(fieldId + '-eye');
+    
+    if (field.type === 'password') {
+        field.type = 'text';
+        eye.classList.remove('fa-eye');
+        eye.classList.add('fa-eye-slash');
+    } else {
+        field.type = 'password';
+        eye.classList.remove('fa-eye-slash');
+        eye.classList.add('fa-eye');
+    }
+}
+
+// Password strength indicator
+document.getElementById('password').addEventListener('input', function(e) {
+    const password = e.target.value;
+    const strengthDiv = document.getElementById('password-strength');
+    
+    let strength = 0;
+    let feedback = [];
+    
+    if (password.length >= 8) strength++;
+    else feedback.push('at least 8 characters');
+    
+    if (/[A-Z]/.test(password)) strength++;
+    else feedback.push('uppercase letter');
+    
+    if (/[a-z]/.test(password)) strength++;
+    else feedback.push('lowercase letter');
+    
+    if (/[0-9]/.test(password)) strength++;
+    else feedback.push('number');
+    
+    if (/[^A-Za-z0-9]/.test(password)) strength++;
+    else feedback.push('special character');
+    
+    const strengthTexts = ['Very Weak', 'Weak', 'Fair', 'Good', 'Strong'];
+    const strengthColors = ['text-red-600', 'text-orange-600', 'text-yellow-600', 'text-blue-600', 'text-green-600'];
+    
+    if (password.length > 0) {
+        strengthDiv.innerHTML = `
+            <span class="${strengthColors[strength]}">
+                Password Strength: ${strengthTexts[strength]}
+            </span>
+            ${feedback.length > 0 ? `<br><span class="text-gray-500">Add: ${feedback.join(', ')}</span>` : ''}
+        `;
+    } else {
+        strengthDiv.innerHTML = '';
+    }
+});
+
+// Real-time field validation
+document.querySelectorAll('input[required], select[required]').forEach(field => {
+    field.addEventListener('blur', function() {
+        const errorDiv = this.parentNode.querySelector('.error-message');
+        
+        if (this.value.trim()) {
+            this.classList.remove('border-red-500');
+            if (errorDiv) {
+                errorDiv.classList.add('hidden');
+            }
+        }
+    });
+});
+
+// Alert system
+function showAlert(type, message) {
+    const alertDiv = document.createElement('div');
+    alertDiv.className = `fixed top-20 right-4 z-50 px-4 py-3 rounded-lg shadow-lg max-w-sm alert-${type}`;
+    
+    const icon = type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle';
+    const iconColor = type === 'success' ? 'text-green-600' : 'text-red-600';
+    
+    alertDiv.innerHTML = `
+        <div class="flex items-center">
+            <i class="fas ${icon} ${iconColor} mr-2"></i>
+            <span class="text-sm font-medium">${message}</span>
+            <button onclick="this.parentElement.parentElement.remove()" class="ml-2 text-gray-400 hover:text-gray-600">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+    `;
+    
+    document.body.appendChild(alertDiv);
+    
+    // Auto-remove after 5 seconds
+    setTimeout(() => {
+        if (alertDiv.parentNode) {
+            alertDiv.remove();
+        }
+    }, 5000);
+}
+</script>
+{% endblock %} 
