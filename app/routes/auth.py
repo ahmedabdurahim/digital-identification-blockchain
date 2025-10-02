@@ -15,6 +15,8 @@ from app.extensions import mongo
 from app.utils import to_json_serializable, safe_jsonify
 import random
 import string
+from flask_pymongo import PyMongo
+from bson import ObjectId
 
 auth_bp = Blueprint('auth', __name__, url_prefix='/auth')
 
@@ -35,19 +37,41 @@ def ping():
 @auth_bp.route('/register', methods=['POST'])
 def register():
     """
-    Register a new user and create their DID.
+    DISABLED: Self-registration is not allowed.
+    
+    Users can only be registered through the Admin Portal at port 5001.
+    This ensures proper verification and identity validation.
+    
+    To register a new user:
+    1. Access the Admin Portal: http://localhost:5001/admin/login
+    2. Login with admin credentials
+    3. Use the registration form with webcam capture
+    """
+    return jsonify({
+        'status': 'error',
+        'message': 'Self-registration is disabled. Please contact your local government office for registration.',
+        'admin_portal': 'Users can only be registered through the Admin Portal (port 5001)',
+        'instructions': 'Visit your local government office with valid identification'
+    }), 403
+
+@auth_bp.route('/register_old', methods=['POST'])
+def register_old():
+    """
+    OLD ENDPOINT - DEPRECATED
+    Register a new user and create their Algorand account.
     
     This endpoint:
     1. Creates a user account with hashed password
-    2. Creates a DID on the blockchain for the user
-    3. Links the DID to the user account
+    2. Creates an Algorand account for the user
+    3. Links the Algorand address to the user account
     4. Returns user info with JWT token
     
     Example request:
     {
         "email": "alice@example.com",
         "password": "securepassword123",
-        "name": "Alice Smith"
+        "first_name": "Alice",
+        "last_name": "Smith"
     }
     """
     try:
@@ -95,8 +119,93 @@ def register():
         user_info = user_service.create_citizen(email, password, profile_data)
         user_id = user_info['user_id']
         
-        # Create DID for the user (traditional system)
-        blockchain_credential = None
+        # Create Algorand account for the user
+        algorand_account = None
+        blockchain_tx_id = None
+        funding_result = None
+        try:
+            from app.services.algorand_service import create_user_blockchain_account, store_user_identity_on_blockchain
+            from app.services.algorand_funding_service import auto_fund_new_user
+            
+            # Create Algorand account
+            user_data_for_blockchain = {
+                'email': email,
+                'user_id': user_id,
+                'full_name': f"{profile_data.get('first_name', '')} {profile_data.get('last_name', '')}".strip(),
+                'national_id': user_info.get('profile', {}).get('national_id')
+            }
+            
+            algorand_result = create_user_blockchain_account(user_data_for_blockchain)
+            
+            if 'error' not in algorand_result:
+                algorand_account = {
+                    'address': algorand_result['address'],
+                    'network': algorand_result['network'],
+                    'created_at': algorand_result['created_at']
+                }
+                
+                # Automatically fund the new account
+                current_app.logger.info(f"🪙 Auto-funding new account: {algorand_result['address']}")
+                funding_result = auto_fund_new_user(algorand_result['address'], user_data_for_blockchain)
+                
+                if funding_result.get('funded'):
+                    current_app.logger.info(f"✅ Account funded: {funding_result.get('amount_algos', 0)} ALGO")
+                    
+                    # Wait a moment for funding to be confirmed
+                    import time
+                    time.sleep(2)
+                    
+                    # Now try to store identity hash on blockchain
+                    identity_data = {
+                        'first_name': profile_data.get('first_name', ''),
+                        'last_name': profile_data.get('last_name', ''),
+                        'email': email,
+                        'national_id': user_info.get('profile', {}).get('national_id'),
+                        'date_of_birth': profile_data.get('date_of_birth', ''),
+                        'nationality': 'Ethiopian'
+                    }
+                    
+                    blockchain_tx_id = store_user_identity_on_blockchain(
+                        algorand_result['address'],
+                        algorand_result['private_key'],
+                        identity_data
+                    )
+                    
+                    if blockchain_tx_id:
+                        current_app.logger.info(f"✅ Identity stored on blockchain: {blockchain_tx_id}")
+                    else:
+                        current_app.logger.warning("⚠️ Identity storage on blockchain failed")
+                else:
+                    current_app.logger.warning(f"⚠️ Auto-funding failed: {funding_result.get('reason', 'Unknown')}")
+                    if funding_result.get('manual_funding_url'):
+                        current_app.logger.info(f"💡 Manual funding: {funding_result['manual_funding_url']}")
+                
+                # Update user record with Algorand account info and funding status
+                mongo = PyMongo(current_app)
+                update_data = {
+                    'algorand_account': {
+                        'address': algorand_result['address'],
+                        'network': algorand_result['network'],
+                        'created_at': algorand_result['created_at'],
+                        'blockchain_tx_id': blockchain_tx_id,
+                        'funding_status': funding_result
+                    }
+                }
+                
+                mongo.db.users.update_one(
+                    {'_id': ObjectId(user_id)},
+                    {'$set': update_data}
+                )
+                
+                current_app.logger.info(f"✅ Created Algorand account for user {user_id}: {algorand_result['address']}")
+            else:
+                current_app.logger.warning(f"⚠️ Failed to create Algorand account: {algorand_result['error']}")
+                
+        except Exception as e:
+            current_app.logger.error(f"❌ Blockchain account creation failed: {str(e)}")
+            # Continue without blockchain - user is still created
+        
+        # Create DID for the user (traditional system - keep for compatibility)
         try:
             did_info = create_did_for_user(user_id, {
                 'email': email,
@@ -108,100 +217,52 @@ def register():
             # Update user record with DID reference
             user_service.update_user_did(user_id, did_info['did'])
             
-            # Blockchain credential creation (new Indy integration)
-            blockchain_client = current_app.config.get('LEDGER_CLIENT')
-            if blockchain_client and blockchain_client.initialized:
-                current_app.logger.info(f"🇪🇹 Creating blockchain credential for user: {email}")
-                
-                # Prepare citizen data for blockchain credential
-                citizen_data = {
-                    'first_name': profile_data.get('first_name', ''),
-                    'middle_name': profile_data.get('middle_name', ''),
-                    'last_name': profile_data.get('last_name', ''),
-                    'national_id': user_info.get('profile', {}).get('national_id', ''),
-                    'date_of_birth': profile_data.get('date_of_birth', ''),
-                    'nationality': 'Ethiopian',  # Default for auth registration
-                    'email': email,
-                    'face_hash': ''  # Will be updated when photo is uploaded
-                }
-                
-                # Issue credential on Indy ledger asynchronously
-                from app.services.blockchain_init import run_async
-                try:
-                    blockchain_result = run_async(
-                        blockchain_client.issue_digital_id_credential(citizen_data)
-                    )
-                    
-                    if blockchain_result:
-                        # Update user document with blockchain credential info
-                        from app.extensions import mongo
-                        from datetime import datetime
-                        mongo.db.users.update_one(
-                            {'_id': user_id},
-                            {
-                                '$set': {
-                                    'blockchain_credential': {
-                                        'credential_id': blockchain_result['credential_id'],
-                                        'citizen_did': blockchain_result['citizen_did'],
-                                        'citizen_verkey': blockchain_result['citizen_verkey'],
-                                        'schema_id': blockchain_result['schema_id'],
-                                        'cred_def_id': blockchain_result['cred_def_id'],
-                                        'issued_at': datetime.utcnow().isoformat(),
-                                        'issuer': 'Ethiopian Government',
-                                        'blockchain_type': 'Hyperledger Indy'
-                                    }
-                                }
-                            }
-                        )
-                        
-                        blockchain_credential = blockchain_result['credential_id']
-                        current_app.logger.info(f"✅ Blockchain credential issued: {blockchain_credential}")
-                    
-                except Exception as blockchain_error:
-                    current_app.logger.warning(f"⚠️ Blockchain credential creation failed: {blockchain_error}")
-                    # Continue with traditional registration
-            else:
-                current_app.logger.warning("⚠️ Blockchain client not available - using traditional DID only")
-            
-        except BlockchainError as e:
-            # If DID creation fails, we should probably remove the user
-            # For now, we'll log the error and continue
-            current_app.logger.error(f"DID creation failed for user {user_id}: {str(e)}")
-            did_info = {'did': None, 'error': str(e)}
+        except Exception as e:
+            current_app.logger.warning(f"⚠️ Traditional DID creation failed: {str(e)}")
         
-        # Create JWT token with role information
+        # Create JWT token
         additional_claims = {
-            'role': user_info.get('role', 'citizen'),
-            'email': email
+            'role': 'citizen',
+            'email': email,
+            'national_id': user_info.get('profile', {}).get('national_id')
         }
-        access_token = create_access_token(identity=user_id, additional_claims=additional_claims)
         
-        return jsonify({
+        if algorand_account:
+            additional_claims['algorand_address'] = algorand_account['address']
+            additional_claims['blockchain_tx_id'] = blockchain_tx_id
+        
+        access_token = create_access_token(
+            identity=user_id,
+            additional_claims=additional_claims
+        )
+        
+        # Prepare response
+        response_data = {
             'status': 'success',
-            'message': 'Citizen registered successfully',
+            'message': 'User registered successfully',
             'user': {
                 'user_id': user_id,
                 'email': email,
-                'did': did_info.get('did'),
-                'national_id': user_info.get('profile', {}).get('national_id'),
-                'full_name': user_info.get('profile', {}).get('first_name', '') + ' ' + user_info.get('profile', {}).get('last_name', ''),
-                'created_at': user_info['created_at']
+                'role': 'citizen',
+                'profile': user_info.get('profile', {}),
+                'algorand_account': algorand_account,
+                'blockchain_tx_id': blockchain_tx_id
             },
-            'token': access_token,
-            'next_step': 'Upload your photo using POST /auth/upload-photo with Authorization header'
-        }), 201
+            'access_token': access_token
+        }
+        
+        return jsonify(response_data), 201
         
     except ValueError as e:
         return jsonify({
             'status': 'error',
             'message': str(e)
         }), 400
-        
     except Exception as e:
         current_app.logger.error(f"Registration error: {str(e)}")
         return jsonify({
             'status': 'error',
-            'message': 'Internal server error'
+            'message': 'Registration failed due to server error'
         }), 500
 
 
@@ -343,7 +404,7 @@ def upload_photo():
                 'message': 'User not found'
             }), 404
         
-        face_service = FaceRecognitionService()
+        face_service = face_recognition_service
         
         # Handle different upload methods
         if request.content_type and 'multipart/form-data' in request.content_type:
@@ -409,19 +470,6 @@ def upload_photo():
             'encoding_version': face_result.get('encoding_version'),
             'security_note': 'Only encrypted face hash stored - raw image immediately deleted'
         }), 200
-        
-    except FaceRecognitionError as e:
-        return jsonify({
-            'status': 'error',
-            'message': e.message,
-            'code': e.code,
-            'suggestions': [
-                'Ensure good lighting on your face',
-                'Make sure only one face is visible',
-                'Use a clear, high-quality image',
-                'Face should take up a reasonable portion of the image'
-            ]
-        }), 400
         
     except Exception as e:
         current_app.logger.error(f"Photo upload error: {str(e)}")

@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ethiopian Digital Identity - Citizen Portal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .tab-button {
+            position: relative;
+            padding: 1rem 1.5rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: #4B5563;
+            background: #F9FAFB;
+            border: none;
+            border-bottom: 3px solid transparent;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .tab-button:hover {
+            background: #F3F4F6;
+            color: #1F2937;
+        }
+        .tab-button.active {
+            color: #1E40AF;
+            background: white;
+            border-bottom-color: #1E40AF;
+            font-weight: 600;
+        }
+        .tab-button.active i {
+            color: #1E40AF;
+        }
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease-in;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .gov-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+        .gov-table thead {
+            background: #F3F4F6;
+        }
+        .gov-table th {
+            padding: 0.875rem 1rem;
+            text-align: left;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #374151;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            border-bottom: 2px solid #E5E7EB;
+        }
+        .gov-table td {
+            padding: 0.875rem 1rem;
+            font-size: 0.875rem;
+            color: #1F2937;
+            border-bottom: 1px solid #F3F4F6;
+        }
+        .gov-table tbody tr:hover {
+            background: #F9FAFB;
+        }
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.375rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .status-pending {
+            background: #FEF3C7;
+            color: #92400E;
+        }
+        .status-paid {
+            background: #D1FAE5;
+            color: #065F46;
+        }
+        .status-partial {
+            background: #DBEAFE;
+            color: #1E40AF;
+        }
+        .status-active {
+            background: #D1FAE5;
+            color: #065F46;
+        }
+        .info-card {
+            background: white;
+            border: 1px solid #E5E7EB;
+            border-radius: 0.5rem;
+            padding: 1.25rem;
+            transition: box-shadow 0.3s ease;
+        }
+        .info-card:hover {
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        .section-header {
+            border-left: 4px solid #1E40AF;
+            padding-left: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: #6B7280;
+        }
+        .empty-state i {
+            font-size: 3rem;
+            color: #D1D5DB;
+            margin-bottom: 1rem;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Ethiopian Government Header -->
+    <header class="bg-white shadow-sm border-b-4 border-gray-800">
+        <div class="container mx-auto px-4">
+            <!-- Ethiopian Flag Strip -->
+            <div class="flex h-2">
+                <div class="flex-1 bg-green-600"></div>
+                <div class="flex-1 bg-yellow-400"></div>
+                <div class="flex-1 bg-red-600"></div>
+            </div>
+            
+            <!-- Header Content -->
+            <div class="flex items-center justify-between py-4">
+                <div class="flex items-center space-x-4">
+                    <div class="w-14 h-14 bg-gradient-to-br from-blue-800 to-blue-900 rounded-full flex items-center justify-center text-white text-xl font-bold shadow-lg">
+                        ET
+                    </div>
+                    <div>
+                        <h1 class="text-lg font-bold text-gray-900 tracking-tight">
+                            Federal Democratic Republic of Ethiopia
+                        </h1>
+                        <p class="text-xs text-gray-600 font-medium">Ministry of Digital Identity Services</p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-6">
+                    <div class="text-right">
+                        <p class="text-xs text-gray-500 font-medium">Citizen ID</p>
+                        <div class="flex items-center gap-2">
+                            <p id="headerNationalId" class="text-sm font-bold text-gray-900 tracking-wide">•••••••</p>
+                            <button onclick="toggleNationalId('header')" class="text-gray-500 hover:text-gray-700 transition">
+                                <i id="headerEyeIcon" class="fas fa-eye text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <button onclick="logout()" class="px-4 py-2 bg-gray-800 text-white text-sm font-medium rounded-md hover:bg-gray-900 transition flex items-center gap-2">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>Logout</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <div class="container mx-auto px-4 py-6">
+        <!-- Alert Messages -->
+        <div id="alertMessage" class="hidden mb-6 p-4 rounded-lg"></div>
+
+        <!-- Citizen Information Card -->
+        <div class="bg-white border border-gray-200 rounded-lg shadow-sm mb-6">
+            <div class="bg-gradient-to-r from-gray-800 to-gray-900 text-white px-6 py-4 rounded-t-lg">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-lg font-bold tracking-wide">Citizen Information</h2>
+                    <span class="text-xs bg-white/20 px-3 py-1 rounded-full">Verified Account</span>
+                </div>
+            </div>
+            <div class="p-6">
+                <div class="flex items-start space-x-8">
+                    <!-- Photo -->
+                    <div class="flex-shrink-0">
+                        <div class="w-32 h-40 border-2 border-gray-200 rounded-lg overflow-hidden bg-gray-50 shadow-sm">
+                            <img id="userPhoto" src="" alt="Citizen Photo" class="w-full h-full object-cover">
+                        </div>
+                    </div>
+                    
+                    <!-- Info Grid -->
+                    <div class="flex-1 grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div>
+                            <p class="text-xs text-gray-500 font-semibold mb-1">Full Name</p>
+                            <p id="userFullName" class="text-base font-semibold text-gray-900">Loading...</p>
+                        </div>
+                        <div>
+                            <p class="text-xs text-gray-500 font-semibold mb-1">National ID</p>
+                            <div class="flex items-center gap-2">
+                                <p id="nationalId" class="text-base font-mono font-bold text-gray-900">•••••••</p>
+                                <button onclick="toggleNationalId('main')" class="text-gray-500 hover:text-gray-700 transition">
+                                    <i id="mainEyeIcon" class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div>
+                            <p class="text-xs text-gray-500 font-semibold mb-1">Date of Birth</p>
+                            <p id="userDob" class="text-base text-gray-700">Loading...</p>
+                        </div>
+                        <div>
+                            <p class="text-xs text-gray-500 font-semibold mb-1">Nationality</p>
+                            <p id="userNationality" class="text-base text-gray-700">Ethiopian</p>
+                        </div>
+                        <div>
+                            <p class="text-xs text-gray-500 font-semibold mb-1">Email Address</p>
+                            <p id="userEmail" class="text-base text-gray-700">Loading...</p>
+                        </div>
+                        <div>
+                            <p class="text-xs text-gray-500 font-semibold mb-1">Account Status</p>
+                            <p id="userStatus" class="text-base font-semibold text-green-700">Loading...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabbed Services Section -->
+        <div class="bg-white border border-gray-200 rounded-lg shadow-sm">
+            <div class="border-b border-gray-200">
+                <nav class="flex overflow-x-auto">
+                    <button onclick="switchTab('info')" class="tab-button active" data-tab="info">
+                        <i class="fas fa-user-circle"></i>
+                        <span>Personal Info</span>
+                    </button>
+                    <button onclick="switchTab('banks')" class="tab-button" data-tab="banks">
+                        <i class="fas fa-university"></i>
+                        <span>Banking</span>
+                    </button>
+                    <button onclick="switchTab('penalties')" class="tab-button" data-tab="penalties">
+                        <i class="fas fa-gavel"></i>
+                        <span>Penalties</span>
+                    </button>
+                    <button onclick="switchTab('taxes')" class="tab-button" data-tab="taxes">
+                        <i class="fas fa-file-invoice-dollar"></i>
+                        <span>Taxation</span>
+                    </button>
+                    <button onclick="switchTab('summons')" class="tab-button" data-tab="summons">
+                        <i class="fas fa-balance-scale"></i>
+                        <span>Legal</span>
+                    </button>
+                </nav>
+            </div>
+
+            <!-- Tab Content -->
+            <div class="p-6">
+                <!-- Personal Information Tab -->
+                <div id="info-tab" class="tab-content active">
+                    <div class="section-header">
+                        <h3 class="text-lg font-bold text-gray-900">Complete Profile Details</h3>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="info-card">
+                            <p class="text-xs text-gray-500 font-semibold mb-1">First Name</p>
+                            <p id="infoFirstName" class="text-base font-medium text-gray-900"></p>
+                        </div>
+                        <div class="info-card">
+                            <p class="text-xs text-gray-500 font-semibold mb-1">Middle Name</p>
+                            <p id="infoMiddleName" class="text-base font-medium text-gray-900"></p>
+                        </div>
+                        <div class="info-card">
+                            <p class="text-xs text-gray-500 font-semibold mb-1">Last Name</p>
+                            <p id="infoLastName" class="text-base font-medium text-gray-900"></p>
+                        </div>
+                        <div class="info-card">
+                            <p class="text-xs text-gray-500 font-semibold mb-1">Registration Date</p>
+                            <p id="infoRegDate" class="text-base font-medium text-gray-900"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Banks Tab -->
+                <div id="banks-tab" class="tab-content">
+                    <div class="section-header">
+                        <h3 class="text-lg font-bold text-gray-900">Registered Bank Accounts</h3>
+                    </div>
+                    <div id="banksContent">
+                        <div class="empty-state">
+                            <i class="fas fa-spinner fa-spin"></i>
+                            <p>Loading bank accounts...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Penalties Tab -->
+                <div id="penalties-tab" class="tab-content">
+                    <div class="section-header">
+                        <h3 class="text-lg font-bold text-gray-900">Penalties & Fines</h3>
+                    </div>
+                    <div id="penaltiesContent">
+                        <div class="empty-state">
+                            <i class="fas fa-spinner fa-spin"></i>
+                            <p>Loading penalties...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Taxes Tab -->
+                <div id="taxes-tab" class="tab-content">
+                    <div class="section-header">
+                        <h3 class="text-lg font-bold text-gray-900">Tax Assessments</h3>
+                    </div>
+                    <div id="taxesContent">
+                        <div class="empty-state">
+                            <i class="fas fa-spinner fa-spin"></i>
+                            <p>Loading tax records...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Summons Tab -->
+                <div id="summons-tab" class="tab-content">
+                    <div class="section-header">
+                        <h3 class="text-lg font-bold text-gray-900">Court Summons & Legal Notices</h3>
+                    </div>
+                    <div id="summonsContent">
+                        <div class="empty-state">
+                            <i class="fas fa-spinner fa-spin"></i>
+                            <p>Loading legal notices...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-gray-300 mt-12 py-8">
+        <div class="container mx-auto px-4">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <div class="mb-4 md:mb-0">
+                    <p class="text-sm font-medium">© 2025 Federal Democratic Republic of Ethiopia</p>
+                    <p class="text-xs text-gray-400 mt-1">Ministry of Digital Identity Services</p>
+                </div>
+                <div class="flex items-center space-x-6 text-xs">
+                    <a href="#" class="hover:text-white transition">Privacy Policy</a>
+                    <a href="#" class="hover:text-white transition">Terms of Service</a>
+                    <a href="#" class="hover:text-white transition">Help Center</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        let token = null;
+        let currentUser = null;
+        let nationalIdVisible = {
+            header: false,
+            main: false
+        };
+        let actualNationalId = '';
+
+        window.addEventListener('DOMContentLoaded', () => {
+            token = localStorage.getItem('access_token');
+            if (!token) {
+                window.location.href = '/portal/login';
+                return;
+            }
+            loadUserProfile();
+        });
+
+        async function loadUserProfile() {
+            try {
+                const response = await fetch('/portal/profile', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                if (response.status === 401) {
+                    localStorage.removeItem('access_token');
+                    window.location.href = '/portal/login';
+                    return;
+                }
+
+                const data = await response.json();
+
+                if (response.ok && data.success) {
+                    currentUser = data.profile;
+                    populateUserData(currentUser);
+                    loadAllData();
+                } else {
+                    showAlert('Error loading profile', 'error');
+                }
+            } catch (error) {
+                showAlert('Connection error', 'error');
+            }
+        }
+
+        function populateUserData(user) {
+            actualNationalId = user.national_id || 'N/A';
+            
+            // Set hidden National IDs initially
+            document.getElementById('headerNationalId').textContent = maskNationalId(actualNationalId);
+            document.getElementById('userFullName').textContent = user.full_name || `${user.first_name || ''} ${user.last_name || ''}`.trim();
+            document.getElementById('nationalId').textContent = maskNationalId(actualNationalId);
+            document.getElementById('userDob').textContent = user.dob || 'N/A';
+            document.getElementById('userNationality').textContent = user.nationality || 'Ethiopian';
+            document.getElementById('userEmail').textContent = user.email || 'N/A';
+            document.getElementById('userStatus').textContent = (user.status || 'Active').toUpperCase();
+            
+            if (user.photo) {
+                document.getElementById('userPhoto').src = user.photo;
+            }
+            
+            document.getElementById('infoFirstName').textContent = user.first_name || 'N/A';
+            document.getElementById('infoMiddleName').textContent = user.middle_name || 'N/A';
+            document.getElementById('infoLastName').textContent = user.last_name || 'N/A';
+            document.getElementById('infoRegDate').textContent = user.created_at ? new Date(user.created_at).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : 'N/A';
+        }
+
+        function maskNationalId(nationalId) {
+            if (!nationalId || nationalId === 'N/A') return 'N/A';
+            // Show only last 4 characters: ETH-2025-****5678
+            if (nationalId.length > 4) {
+                const lastFour = nationalId.slice(-4);
+                const prefix = nationalId.substring(0, 4); // ETH-
+                return `${prefix}****-****${lastFour}`;
+            }
+            return '••••••••••••';
+        }
+
+        function toggleNationalId(location) {
+            nationalIdVisible[location] = !nationalIdVisible[location];
+            
+            const elementId = location === 'header' ? 'headerNationalId' : 'nationalId';
+            const iconId = location === 'header' ? 'headerEyeIcon' : 'mainEyeIcon';
+            
+            const element = document.getElementById(elementId);
+            const icon = document.getElementById(iconId);
+            
+            if (nationalIdVisible[location]) {
+                element.textContent = actualNationalId;
+                icon.className = 'fas fa-eye-slash text-xs';
+            } else {
+                element.textContent = maskNationalId(actualNationalId);
+                icon.className = 'fas fa-eye text-xs';
+            }
+        }
+
+        async function loadAllData() {
+            if (!currentUser || !currentUser.national_id) return;
+            
+            await Promise.all([
+                loadBanks(),
+                loadPenalties(),
+                loadTaxes(),
+                loadSummons()
+            ]);
+        }
+
+        async function loadBanks() {
+            try {
+                const response = await fetch(`/api/gov-services/banks/${currentUser.national_id}`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await response.json();
+                
+                const content = document.getElementById('banksContent');
+                if (data.success && data.banks.length > 0) {
+                    content.innerHTML = `
+                        <div class="overflow-x-auto">
+                            <table class="gov-table">
+                                <thead>
+                                    <tr>
+                                        <th><i class="fas fa-building mr-2"></i>Bank Name</th>
+                                        <th><i class="fas fa-hashtag mr-2"></i>Account Number</th>
+                                        <th>Type</th>
+                                        <th>Branch</th>
+                                        <th><i class="fas fa-money-bill-wave mr-2"></i>Balance</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${data.banks.map(bank => `
+                                        <tr>
+                                            <td class="font-semibold">${bank.bank_name}</td>
+                                            <td class="font-mono">${bank.account_number}</td>
+                                            <td>${bank.account_type}</td>
+                                            <td>${bank.branch || 'N/A'}</td>
+                                            <td class="font-bold">${bank.balance.toLocaleString()} ETB</td>
+                                            <td><span class="status-badge status-${bank.status}">${bank.status}</span></td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    `;
+                } else {
+                    content.innerHTML = '<div class="empty-state"><i class="fas fa-university"></i><p>No bank accounts registered</p></div>';
+                }
+            } catch (error) {
+                document.getElementById('banksContent').innerHTML = '<div class="empty-state"><i class="fas fa-exclamation-triangle"></i><p>Error loading bank accounts</p></div>';
+            }
+        }
+
+        async function loadPenalties() {
+            try {
+                const response = await fetch(`/api/gov-services/penalties/${currentUser.national_id}`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await response.json();
+                
+                const content = document.getElementById('penaltiesContent');
+                if (data.success && data.penalties.length > 0) {
+                    content.innerHTML = `
+                        <div class="overflow-x-auto">
+                            <table class="gov-table">
+                                <thead>
+                                    <tr>
+                                        <th>Type</th>
+                                        <th>Description</th>
+                                        <th><i class="fas fa-money-bill mr-2"></i>Amount</th>
+                                        <th>Issued Date</th>
+                                        <th>Due Date</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${data.penalties.map(penalty => `
+                                        <tr>
+                                            <td class="font-semibold">${penalty.type}</td>
+                                            <td>${penalty.description}</td>
+                                            <td class="font-bold">${penalty.amount.toLocaleString()} ETB</td>
+                                            <td>${penalty.issued_date}</td>
+                                            <td>${penalty.due_date || 'N/A'}</td>
+                                            <td><span class="status-badge status-${penalty.status}">${penalty.status}</span></td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    `;
+                } else {
+                    content.innerHTML = '<div class="empty-state"><i class="fas fa-check-circle"></i><p>No penalties or fines on record</p></div>';
+                }
+            } catch (error) {
+                document.getElementById('penaltiesContent').innerHTML = '<div class="empty-state"><i class="fas fa-exclamation-triangle"></i><p>Error loading penalties</p></div>';
+            }
+        }
+
+        async function loadTaxes() {
+            try {
+                const response = await fetch(`/api/gov-services/taxes/${currentUser.national_id}`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await response.json();
+                
+                const content = document.getElementById('taxesContent');
+                if (data.success && data.taxes.length > 0) {
+                    content.innerHTML = `
+                        <div class="overflow-x-auto">
+                            <table class="gov-table">
+                                <thead>
+                                    <tr>
+                                        <th>Tax Type</th>
+                                        <th>Tax Year</th>
+                                        <th><i class="fas fa-money-bill mr-2"></i>Amount</th>
+                                        <th>Due Date</th>
+                                        <th>Assessment Date</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${data.taxes.map(tax => `
+                                        <tr>
+                                            <td class="font-semibold">${tax.tax_type}</td>
+                                            <td class="font-mono">${tax.tax_year}</td>
+                                            <td class="font-bold">${tax.amount.toLocaleString()} ETB</td>
+                                            <td>${tax.due_date || 'N/A'}</td>
+                                            <td>${tax.assessment_date}</td>
+                                            <td><span class="status-badge status-${tax.status}">${tax.status}</span></td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    `;
+                } else {
+                    content.innerHTML = '<div class="empty-state"><i class="fas fa-file-invoice"></i><p>No tax assessments on record</p></div>';
+                }
+            } catch (error) {
+                document.getElementById('taxesContent').innerHTML = '<div class="empty-state"><i class="fas fa-exclamation-triangle"></i><p>Error loading tax records</p></div>';
+            }
+        }
+
+        async function loadSummons() {
+            try {
+                const response = await fetch(`/api/gov-services/summons/${currentUser.national_id}`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await response.json();
+                
+                const content = document.getElementById('summonsContent');
+                if (data.success && data.summons.length > 0) {
+                    content.innerHTML = `
+                        <div class="overflow-x-auto">
+                            <table class="gov-table">
+                                <thead>
+                                    <tr>
+                                        <th>Case Number</th>
+                                        <th>Court</th>
+                                        <th>Case Type</th>
+                                        <th>Hearing Date</th>
+                                        <th>Hearing Time</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${data.summons.map(summon => `
+                                        <tr>
+                                            <td class="font-mono font-semibold">${summon.case_number}</td>
+                                            <td>${summon.court_name}</td>
+                                            <td>${summon.case_type}</td>
+                                            <td class="font-medium">${summon.hearing_date}</td>
+                                            <td>${summon.hearing_time}</td>
+                                            <td><span class="status-badge status-${summon.status}">${summon.status}</span></td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    `;
+                } else {
+                    content.innerHTML = '<div class="empty-state"><i class="fas fa-balance-scale"></i><p>No court summons or legal notices</p></div>';
+                }
+            } catch (error) {
+                document.getElementById('summonsContent').innerHTML = '<div class="empty-state"><i class="fas fa-exclamation-triangle"></i><p>Error loading legal notices</p></div>';
+            }
+        }
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            document.querySelector(`[data-tab="${tabName}"]`).classList.add('active');
+            document.getElementById(`${tabName}-tab`).classList.add('active');
+        }
+
+        function showAlert(message, type) {
+            const alertMessage = document.getElementById('alertMessage');
+            alertMessage.className = `mb-6 p-4 rounded-lg border ${type === 'error' ? 'bg-red-50 text-red-800 border-red-200' : 'bg-green-50 text-green-800 border-green-200'}`;
+            alertMessage.innerHTML = `<i class="fas fa-${type === 'error' ? 'exclamation-circle' : 'check-circle'} mr-2"></i>${message}`;
+            alertMessage.classList.remove('hidden');
+            
+            setTimeout(() => alertMessage.classList.add('hidden'), 5000);
+        }
+
+        function logout() {
+            localStorage.removeItem('access_token');
+            window.location.href = '/portal/login';
+        }
+    </script>
+</body>
+</html> 

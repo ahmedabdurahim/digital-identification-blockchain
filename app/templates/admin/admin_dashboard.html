@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Portal - Ethiopian Digital Identity</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', 'Segoe UI', sans-serif;
+        }
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            height: 100vh;
+            width: 250px;
+            background: linear-gradient(180deg, #1e3a8a 0%, #1e40af 100%);
+            color: white;
+            overflow-y: auto;
+            z-index: 1000;
+        }
+        .main-content {
+            margin-left: 250px;
+            min-height: 100vh;
+            background: #f8f9fa;
+        }
+        .nav-item {
+            padding: 0.875rem 1.5rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            border-left: 3px solid transparent;
+        }
+        .nav-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-left-color: #fbbf24;
+        }
+        .nav-item.active {
+            background: rgba(255, 255, 255, 0.15);
+            border-left-color: #10b981;
+            font-weight: 600;
+        }
+        .form-section {
+            background: white;
+            border-radius: 0.5rem;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        .form-section-title {
+            font-size: 1.125rem;
+            font-weight: 700;
+            color: #1e40af;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid #e5e7eb;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .form-input {
+            width: 100%;
+            padding: 0.625rem 0.875rem;
+            border: 1px solid #d1d5db;
+            border-radius: 0.375rem;
+            font-size: 0.875rem;
+            transition: all 0.2s;
+        }
+        .form-input:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%);
+            color: white;
+            padding: 0.75rem 2rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            transition: all 0.3s;
+            border: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(59, 130, 246, 0.3);
+        }
+        .stats-card {
+            background: white;
+            border-radius: 0.5rem;
+            padding: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        #videoContainer {
+            position: relative;
+            width: 400px;
+            height: 300px;
+            background: #000;
+            border-radius: 0.5rem;
+            overflow: hidden;
+        }
+        #video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="p-6 border-b border-white/20">
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 bg-white/20 rounded-lg flex items-center justify-center text-xl font-bold">
+                    🇪🇹
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg">Admin Portal</h1>
+                    <p class="text-xs text-blue-200">Digital Identity</p>
+                </div>
+            </div>
+        </div>
+        
+        <nav class="py-4">
+            <div class="nav-item active">
+                <i class="fas fa-home"></i>
+                <span>Dashboard</span>
+            </div>
+            <div class="nav-item">
+                <i class="fas fa-user-plus"></i>
+                <span>Register Citizen</span>
+            </div>
+            <div class="nav-item">
+                <i class="fas fa-users"></i>
+                <span>Manage Citizens</span>
+            </div>
+            <div class="nav-item">
+                <i class="fas fa-chart-bar"></i>
+                <span>Reports</span>
+            </div>
+            <div class="nav-item">
+                <i class="fas fa-cog"></i>
+                <span>Settings</span>
+            </div>
+        </nav>
+        
+        <div class="absolute bottom-0 left-0 right-0 p-4 border-t border-white/20">
+            <div class="flex items-center justify-between text-sm">
+                <span class="text-blue-200">{{ session.get('admin_username', 'Admin') }}</span>
+                <a href="/admin/logout" class="hover:text-yellow-300 transition">
+                    <i class="fas fa-sign-out-alt"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Top Bar -->
+        <div class="bg-white border-b border-gray-200 px-8 py-4">
+            <div class="flex justify-between items-center">
+                <div>
+                    <h2 class="text-2xl font-bold text-gray-900">Register New Citizen</h2>
+                    <p class="text-sm text-gray-600 mt-1">Complete digital identity registration</p>
+                </div>
+                <div class="flex items-center gap-4">
+                    <div class="text-right">
+                        <p class="text-xs text-gray-500">Total Registered</p>
+                        <p class="text-xl font-bold text-blue-600">{{ total_users }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Registration Form -->
+        <div class="p-8">
+            <div id="alertMessage" class="hidden mb-6 p-4 rounded-lg"></div>
+            
+            <form id="registrationForm">
+                <!-- Personal Information -->
+                <div class="form-section">
+                    <div class="form-section-title">
+                        <i class="fas fa-user"></i>
+                        Personal Information
+                    </div>
+                    <div class="grid grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">First Name *</label>
+                            <input type="text" id="first_name" required class="form-input">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Middle Name</label>
+                            <input type="text" id="middle_name" class="form-input">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Last Name *</label>
+                            <input type="text" id="last_name" required class="form-input">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Date of Birth *</label>
+                            <input type="date" id="dob" required class="form-input">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Gender *</label>
+                            <select id="gender" required class="form-input">
+                                <option value="">Select Gender</option>
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Nationality *</label>
+                            <input type="text" id="nationality" value="Ethiopian" required class="form-input">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Physical Characteristics -->
+                <div class="form-section">
+                    <div class="form-section-title">
+                        <i class="fas fa-dna"></i>
+                        Physical Characteristics
+                    </div>
+                    <div class="grid grid-cols-4 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Height (cm)</label>
+                            <input type="number" id="height" class="form-input" placeholder="170">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Weight (kg)</label>
+                            <input type="number" id="weight" class="form-input" placeholder="65">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Eye Color</label>
+                            <select id="eye_color" class="form-input">
+                                <option value="">Select</option>
+                                <option value="Brown">Brown</option>
+                                <option value="Black">Black</option>
+                                <option value="Blue">Blue</option>
+                                <option value="Green">Green</option>
+                                <option value="Hazel">Hazel</option>
+                                <option value="Gray">Gray</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Hair Color</label>
+                            <select id="hair_color" class="form-input">
+                                <option value="">Select</option>
+                                <option value="Black">Black</option>
+                                <option value="Brown">Brown</option>
+                                <option value="Blonde">Blonde</option>
+                                <option value="Red">Red</option>
+                                <option value="Gray">Gray</option>
+                                <option value="White">White</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Blood Type</label>
+                            <select id="blood_type" class="form-input">
+                                <option value="">Select</option>
+                                <option value="A+">A+</option>
+                                <option value="A-">A-</option>
+                                <option value="B+">B+</option>
+                                <option value="B-">B-</option>
+                                <option value="AB+">AB+</option>
+                                <option value="AB-">AB-</option>
+                                <option value="O+">O+</option>
+                                <option value="O-">O-</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Location Information -->
+                <div class="form-section">
+                    <div class="form-section-title">
+                        <i class="fas fa-map-marker-alt"></i>
+                        Location Information
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Place of Birth</label>
+                            <input type="text" id="place_of_birth" class="form-input" placeholder="City, Region">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Residential Address</label>
+                            <input type="text" id="residential_address" class="form-input" placeholder="Full address">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Contact Information -->
+                <div class="form-section">
+                    <div class="form-section-title">
+                        <i class="fas fa-address-book"></i>
+                        Contact Information
+                    </div>
+                    <div class="grid grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Phone Number</label>
+                            <input type="tel" id="phone" class="form-input" placeholder="+251-xxx-xxxxxx">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Email Address *</label>
+                            <input type="email" id="email" required class="form-input">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Emergency Contact</label>
+                            <input type="text" id="emergency_contact" class="form-input" placeholder="Name & Phone">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Authentication -->
+                <div class="form-section">
+                    <div class="form-section-title">
+                        <i class="fas fa-lock"></i>
+                        Account Security
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Password *</label>
+                            <input type="password" id="password" required class="form-input" minlength="8">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Confirm Password *</label>
+                            <input type="password" id="confirm_password" required class="form-input">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Biometric Data -->
+                <div class="form-section">
+                    <div class="form-section-title">
+                        <i class="fas fa-camera"></i>
+                        Biometric Data
+                    </div>
+                    <div class="space-y-4">
+                        <div class="flex gap-4">
+                            <button type="button" id="openCamera" class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition">
+                                <i class="fas fa-video mr-2"></i>Open Camera
+                            </button>
+                            <button type="button" id="capturePhoto" disabled class="px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 transition disabled:bg-gray-400">
+                                <i class="fas fa-camera mr-2"></i>Capture Photo
+                            </button>
+                        </div>
+                        
+                        <div id="videoContainer" class="hidden">
+                            <video id="video" autoplay></video>
+                        </div>
+                        
+                        <div id="photoPreview" class="hidden">
+                            <p class="text-sm text-gray-700 mb-2 font-medium">Captured Photo:</p>
+                            <div class="border-2 border-green-500 rounded-lg inline-block">
+                                <canvas id="canvas" class="rounded-lg"></canvas>
+                            </div>
+                            <input type="hidden" id="photoData">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Submit Button -->
+                <div class="flex justify-end gap-4 pt-6 border-t">
+                    <button type="reset" class="px-6 py-3 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50 transition">
+                        <i class="fas fa-times mr-2"></i>Clear Form
+                    </button>
+                    <button type="submit" id="submitBtn" class="btn-primary">
+                        <i class="fas fa-check mr-2"></i>Register Citizen
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Success Modal -->
+    <div id="successModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+        <div class="bg-white rounded-lg shadow-2xl max-w-2xl w-full mx-4 p-8">
+            <div class="text-center mb-6">
+                <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-check text-3xl text-green-600"></i>
+                </div>
+                <h3 class="text-2xl font-bold text-gray-900">Registration Successful!</h3>
+            </div>
+            
+            <div id="successDetails" class="bg-gray-50 rounded-lg p-6 mb-6 space-y-2 text-sm"></div>
+            
+            <div class="flex gap-4">
+                <a id="viewIdCard" target="_blank" class="flex-1 px-6 py-3 bg-blue-600 text-white text-center rounded-lg hover:bg-blue-700 transition font-medium">
+                    <i class="fas fa-id-card mr-2"></i>View ID Card
+                </a>
+                <a id="downloadIdCard" target="_blank" class="flex-1 px-6 py-3 bg-green-600 text-white text-center rounded-lg hover:bg-green-700 transition font-medium">
+                    <i class="fas fa-download mr-2"></i>Download PDF
+                </a>
+            </div>
+            
+            <button id="closeModal" class="w-full mt-4 px-6 py-3 border border-gray-300 rounded-lg hover:bg-gray-50 transition">
+                Register Another Citizen
+            </button>
+        </div>
+    </div>
+
+    <script>
+        let stream = null;
+        let registeredUserId = null;
+
+        // Camera controls
+        document.getElementById('openCamera').addEventListener('click', async () => {
+            try {
+                stream = await navigator.mediaDevices.getUserMedia({ video: { width: 1280, height: 720 } });
+                const video = document.getElementById('video');
+                video.srcObject = stream;
+                document.getElementById('videoContainer').classList.remove('hidden');
+                document.getElementById('capturePhoto').disabled = false;
+            } catch (error) {
+                showAlert('Error accessing camera: ' + error.message, 'error');
+            }
+        });
+
+        document.getElementById('capturePhoto').addEventListener('click', () => {
+            const video = document.getElementById('video');
+            const canvas = document.getElementById('canvas');
+            const context = canvas.getContext('2d');
+            
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            context.drawImage(video, 0, 0, canvas.width, canvas.height);
+            
+            const photoData = canvas.toDataURL('image/png');
+            document.getElementById('photoData').value = photoData;
+            document.getElementById('photoPreview').classList.remove('hidden');
+            
+            // Stop camera
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+                stream = null;
+            }
+            document.getElementById('videoContainer').classList.add('hidden');
+        });
+
+        // Form submission
+        document.getElementById('registrationForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const photoData = document.getElementById('photoData').value;
+            if (!photoData) {
+                showAlert('Please capture a photo first', 'error');
+                return;
+            }
+            
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirm_password').value;
+            
+            if (password !== confirmPassword) {
+                showAlert('Passwords do not match', 'error');
+                return;
+            }
+            
+            const submitBtn = document.getElementById('submitBtn');
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Registering...';
+            
+            const formData = {
+                first_name: document.getElementById('first_name').value,
+                middle_name: document.getElementById('middle_name').value,
+                last_name: document.getElementById('last_name').value,
+                dob: document.getElementById('dob').value,
+                gender: document.getElementById('gender').value,
+                nationality: document.getElementById('nationality').value,
+                
+                height: document.getElementById('height').value,
+                weight: document.getElementById('weight').value,
+                eye_color: document.getElementById('eye_color').value,
+                hair_color: document.getElementById('hair_color').value,
+                blood_type: document.getElementById('blood_type').value,
+                
+                place_of_birth: document.getElementById('place_of_birth').value,
+                residential_address: document.getElementById('residential_address').value,
+                
+                phone: document.getElementById('phone').value,
+                email: document.getElementById('email').value,
+                emergency_contact: document.getElementById('emergency_contact').value,
+                
+                password: password,
+                photo: photoData
+            };
+            
+            try {
+                const response = await fetch('/admin/register-user', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(formData)
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    registeredUserId = data.user.id;
+                    showSuccessModal(data.user);
+                    document.getElementById('registrationForm').reset();
+                    document.getElementById('photoPreview').classList.add('hidden');
+                } else {
+                    showAlert(data.error || 'Registration failed', 'error');
+                }
+            } catch (error) {
+                showAlert('Error: ' + error.message, 'error');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i class="fas fa-check mr-2"></i>Register Citizen';
+            }
+        });
+
+        function showSuccessModal(user) {
+            const details = `
+                <div class="grid grid-cols-2 gap-3">
+                    <div><span class="font-semibold">Full Name:</span></div>
+                    <div>${user.full_name}</div>
+                    
+                    <div><span class="font-semibold">National ID:</span></div>
+                    <div class="font-mono">${user.national_id}</div>
+                    
+                    <div><span class="font-semibold">ID Card Number:</span></div>
+                    <div class="font-mono">${user.id_card_number}</div>
+                    
+                    <div><span class="font-semibold">Email:</span></div>
+                    <div>${user.email}</div>
+                    
+                    <div><span class="font-semibold">Issue Date:</span></div>
+                    <div>${user.issue_date}</div>
+                    
+                    <div><span class="font-semibold">Expiry Date:</span></div>
+                    <div>${user.expiry_date}</div>
+                </div>
+            `;
+            
+            document.getElementById('successDetails').innerHTML = details;
+            document.getElementById('viewIdCard').href = `/admin/id-card-preview/${user.id}`;
+            document.getElementById('downloadIdCard').href = `/admin/generate-id-card/${user.id}`;
+            document.getElementById('successModal').classList.remove('hidden');
+        }
+
+        document.getElementById('closeModal').addEventListener('click', () => {
+            document.getElementById('successModal').classList.add('hidden');
+        });
+
+        function showAlert(message, type) {
+            const alert = document.getElementById('alertMessage');
+            alert.className = `mb-6 p-4 rounded-lg border ${type === 'error' ? 'bg-red-50 text-red-800 border-red-200' : 'bg-green-50 text-green-800 border-green-200'}`;
+            alert.innerHTML = `<i class="fas fa-${type === 'error' ? 'exclamation-circle' : 'check-circle'} mr-2"></i>${message}`;
+            alert.classList.remove('hidden');
+            setTimeout(() => alert.classList.add('hidden'), 5000);
+        }
+    </script>
+</body>
+</html> 

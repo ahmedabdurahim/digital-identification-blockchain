@@ -419,24 +419,149 @@ class UserService:
         Generate a unique national ID, ensuring no duplicates in database.
         
         Args:
-            country_code: Country code for the ID
+            country_code: Two-letter country code (e.g., 'ET' for Ethiopia)
             
         Returns:
-            str: Unique national ID
+            Unique national ID string
         """
         max_attempts = 100
-        for _ in range(max_attempts):
+        for attempt in range(max_attempts):
             national_id = NationalIDGenerator.generate_national_id(country_code)
             
-            # Check if ID already exists
-            existing = mongo.db[self.collection_name].find_one({
+            # Check if this ID already exists
+            existing_user = mongo.db[self.collection_name].find_one({
                 'profile.national_id': national_id
             })
             
-            if not existing:
+            if not existing_user:
                 return national_id
         
-        raise ValueError("Unable to generate unique national ID after multiple attempts")
+        # If we can't generate a unique ID after max_attempts, raise an error
+        raise ValueError(f"Unable to generate unique national ID after {max_attempts} attempts")
+    
+    def register_user(self, user_data: Dict[str, Any]) -> Dict[str, Any]:
+        """
+        Register a new user (citizen or government) with comprehensive profile.
+        
+        Args:
+            user_data: User registration data including email, password, role, and profile
+            
+        Returns:
+            Dict containing registration result
+        """
+        try:
+            email = user_data.get('email')
+            password = user_data.get('password')
+            role = user_data.get('role', 'citizen')
+            profile_data = user_data.get('profile', {})
+            
+            # Validate required fields
+            if not email or not password:
+                return {
+                    'success': False,
+                    'message': 'Email and password are required'
+                }
+            
+            # Check if user already exists
+            if self.get_user_by_email(email):
+                return {
+                    'success': False,
+                    'message': f'User with email {email} already exists'
+                }
+            
+            # Validate password strength
+            if len(password) < 8:
+                return {
+                    'success': False,
+                    'message': 'Password must be at least 8 characters long'
+                }
+            
+            # Handle different user types
+            if role == 'citizen':
+                # Validate citizen-specific fields
+                required_fields = ['first_name', 'last_name']
+                for field in required_fields:
+                    if not profile_data.get(field):
+                        return {
+                            'success': False,
+                            'message': f'{field.replace("_", " ").title()} is required'
+                        }
+                
+                # Generate unique national ID if not provided
+                if not profile_data.get('national_id'):
+                    profile_data['national_id'] = self._generate_unique_national_id(
+                        profile_data.get('country', 'ET')
+                    )
+                
+                # Create citizen profile
+                profile = CitizenProfile.from_dict(profile_data)
+                
+            elif role in ['government', 'admin']:
+                # For government users, create minimal profile
+                name = profile_data.get('first_name', '') + ' ' + profile_data.get('last_name', '')
+                if not name.strip():
+                    return {
+                        'success': False,
+                        'message': 'Name is required for government users'
+                    }
+                
+                # Generate national ID for government users
+                if not profile_data.get('national_id'):
+                    profile_data['national_id'] = self._generate_unique_national_id('ET')
+                
+                profile = CitizenProfile.from_dict(profile_data)
+                
+            else:
+                return {
+                    'success': False,
+                    'message': f'Invalid user role: {role}'
+                }
+            
+            # Create user object
+            user = User(
+                email=email.lower().strip(),
+                password_hash=User.hash_password(password),
+                profile=profile,
+                role=role
+            )
+            
+            # Add metadata based on role
+            if role in ['government', 'admin']:
+                user.metadata = {
+                    'department': profile_data.get('department', 'Unknown'),
+                    'user_type': 'government_official',
+                    'registration_source': 'admin_created'
+                }
+            else:
+                user.metadata = {
+                    'user_type': 'citizen',
+                    'registration_source': 'self_registration',
+                    'signup_method': profile_data.get('signup_method', 'standard')
+                }
+            
+            # Insert into MongoDB
+            result = mongo.db[self.collection_name].insert_one(user.to_dict())
+            user_id = str(result.inserted_id)
+            
+            current_app.logger.info(f"Registered {role} user {user_id} with email {email}")
+            
+            # Return success result
+            public_profile = user.get_public_profile()
+            public_profile['user_id'] = user_id
+            
+            return {
+                'success': True,
+                'message': f'{role.title()} registered successfully',
+                'user_id': user_id,
+                'user_data': public_profile
+            }
+            
+        except Exception as e:
+            current_app.logger.error(f"User registration failed: {str(e)}")
+            return {
+                'success': False,
+                'message': f'Registration failed: {str(e)}'
+            }
     
     def update_face_hash(self, user_id: str, face_hash: str) -> bool:
         """

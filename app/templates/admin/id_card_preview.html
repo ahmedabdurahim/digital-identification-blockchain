@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ID Card Preview - {{ user.full_name }}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', 'Segoe UI', sans-serif;
+        }
+        .id-card {
+            width: 540px;
+            height: 340px;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        .flag-strip {
+            height: 24px;
+            display: flex;
+        }
+        .flag-green { background: #078930; flex: 1; }
+        .flag-yellow { background: #FCDD09; flex: 1; }
+        .flag-red { background: #DA121A; flex: 1; }
+        
+        .id-card-front {
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+        }
+        .id-card-back {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        }
+        
+        @media print {
+            body { background: white; }
+            .no-print { display: none; }
+            .id-card { 
+                box-shadow: none; 
+                page-break-after: always;
+                margin: 0 auto;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-gray-100 min-h-screen py-12">
+    <!-- Header -->
+    <div class="container mx-auto px-4 mb-8 no-print">
+        <div class="flex items-center justify-between">
+            <div>
+                <h1 class="text-3xl font-bold text-gray-900">National ID Card Preview</h1>
+                <p class="text-gray-600 mt-1">{{ user.full_name }}</p>
+            </div>
+            <a href="/admin/dashboard" class="px-4 py-2 text-gray-600 hover:text-gray-900 transition">
+                <i class="fas fa-arrow-left mr-2"></i>Back to Dashboard
+            </a>
+        </div>
+    </div>
+
+    <!-- Citizen Information Panel -->
+    <div class="container mx-auto px-4 mb-8 no-print">
+        <div class="bg-white rounded-lg shadow-lg p-6">
+            <h2 class="text-xl font-bold text-gray-900 mb-4">Citizen Information</h2>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+                <div>
+                    <p class="text-gray-500 font-semibold">Full Name</p>
+                    <p class="text-gray-900">{{ user.full_name }}</p>
+                </div>
+                <div>
+                    <p class="text-gray-500 font-semibold">National ID</p>
+                    <p class="text-gray-900 font-mono">{{ user.national_id }}</p>
+                </div>
+                <div>
+                    <p class="text-gray-500 font-semibold">ID Card Number</p>
+                    <p class="text-gray-900 font-mono">{{ user.id_card_number }}</p>
+                </div>
+                <div>
+                    <p class="text-gray-500 font-semibold">Date of Birth</p>
+                    <p class="text-gray-900">{{ user.dob }}</p>
+                </div>
+                <div>
+                    <p class="text-gray-500 font-semibold">Gender</p>
+                    <p class="text-gray-900">{{ user.gender }}</p>
+                </div>
+                <div>
+                    <p class="text-gray-500 font-semibold">Blood Type</p>
+                    <p class="text-gray-900">{{ user.blood_type or 'N/A' }}</p>
+                </div>
+                <div>
+                    <p class="text-gray-500 font-semibold">Nationality</p>
+                    <p class="text-gray-900">{{ user.nationality }}</p>
+                </div>
+                <div>
+                    <p class="text-gray-500 font-semibold">Issue Date</p>
+                    <p class="text-gray-900">{{ user.issue_date }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ID Cards Display -->
+    <div class="container mx-auto px-4 mb-8">
+        <div class="flex flex-col lg:flex-row gap-8 items-center justify-center">
+            <!-- Front Side -->
+            <div class="text-center">
+                <h3 class="text-lg font-bold text-gray-900 mb-4 no-print">FRONT SIDE</h3>
+                <div class="id-card id-card-front border-4 border-blue-600">
+                    <!-- Flag Strip -->
+                    <div class="flag-strip">
+                        <div class="flag-green"></div>
+                        <div class="flag-yellow"></div>
+                        <div class="flag-red"></div>
+                    </div>
+                    
+                    <!-- Header -->
+                    <div class="text-center py-2">
+                        <p class="text-xs font-bold text-gray-900">FEDERAL REPUBLIC OF ETHIOPIA</p>
+                        <p class="text-[10px] text-gray-700">NATIONAL IDENTITY CARD</p>
+                    </div>
+                    
+                    <!-- Content -->
+                    <div class="px-4 py-2 flex gap-4">
+                        <!-- Photo -->
+                        <div class="w-32 h-40 border-2 border-gray-300 rounded overflow-hidden bg-gray-100 flex-shrink-0">
+                            {% if user.photo %}
+                            <img src="{{ user.photo }}" alt="Photo" class="w-full h-full object-cover">
+                            {% else %}
+                            <div class="w-full h-full flex items-center justify-center text-gray-400">
+                                <i class="fas fa-user text-4xl"></i>
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Details -->
+                        <div class="flex-1 text-left space-y-1">
+                            <p class="text-sm font-bold text-gray-900 uppercase">{{ user.full_name }}</p>
+                            
+                            <div class="text-[10px] space-y-0.5">
+                                <div class="flex gap-2">
+                                    <span class="font-semibold text-blue-700 w-20">ID Number:</span>
+                                    <span class="font-mono">{{ user.id_card_number }}</span>
+                                </div>
+                                <div class="flex gap-2">
+                                    <span class="font-semibold w-20">DOB:</span>
+                                    <span>{{ user.dob }}</span>
+                                </div>
+                                <div class="flex gap-2">
+                                    <span class="font-semibold w-20">Gender:</span>
+                                    <span>{{ user.gender }}</span>
+                                    <span class="font-semibold ml-4">Blood:</span>
+                                    <span>{{ user.blood_type or 'N/A' }}</span>
+                                </div>
+                                {% if user.height %}
+                                <div class="flex gap-2">
+                                    <span class="font-semibold w-20">Height:</span>
+                                    <span>{{ user.height }} cm</span>
+                                    <span class="font-semibold ml-4">Eyes:</span>
+                                    <span>{{ user.eye_color or 'N/A' }}</span>
+                                </div>
+                                {% endif %}
+                                <div class="flex gap-2">
+                                    <span class="font-semibold w-20">Nationality:</span>
+                                    <span>{{ user.nationality }}</span>
+                                </div>
+                                <div class="flex gap-2">
+                                    <span class="font-semibold w-20">Issued:</span>
+                                    <span>{{ user.issue_date }}</span>
+                                </div>
+                                <div class="flex gap-2">
+                                    <span class="font-semibold w-20">Expires:</span>
+                                    <span>{{ user.expiry_date }}</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- QR Code (placeholder) -->
+                        <div class="w-20 h-20 bg-gray-200 border border-gray-300 rounded flex items-center justify-center flex-shrink-0">
+                            <i class="fas fa-qrcode text-3xl text-gray-400"></i>
+                        </div>
+                    </div>
+                    
+                    <p class="text-center text-[8px] text-gray-400 mt-1">Blockchain Verified</p>
+                </div>
+            </div>
+            
+            <!-- Back Side -->
+            <div class="text-center">
+                <h3 class="text-lg font-bold text-gray-900 mb-4 no-print">BACK SIDE</h3>
+                <div class="id-card id-card-back border-4 border-blue-600">
+                    <div class="p-6 h-full flex flex-col">
+                        <!-- Header -->
+                        <div class="text-center mb-4">
+                            <p class="text-sm font-bold text-blue-700">IMPORTANT INFORMATION</p>
+                            <div class="h-px bg-blue-300 mt-2"></div>
+                        </div>
+                        
+                        <!-- Address -->
+                        <div class="text-left text-[10px] space-y-2 flex-1">
+                            <div>
+                                <p class="font-semibold text-gray-800">Residential Address:</p>
+                                <p class="text-gray-700">{{ user.residential_address or 'Not provided' }}</p>
+                            </div>
+                            
+                            <div>
+                                <p class="font-semibold text-gray-800">Emergency Contact:</p>
+                                <p class="text-gray-700">{{ user.emergency_contact or 'Not provided' }}</p>
+                            </div>
+                            
+                            <div>
+                                <p class="font-semibold text-gray-800">Blockchain Verification:</p>
+                                <p class="text-gray-600 text-[8px]">Algorand TX ID:</p>
+                                <p class="text-gray-700 font-mono text-[8px]">{{ user.blockchain_tx_id }}</p>
+                            </div>
+                        </div>
+                        
+                        <!-- QR Code & Signature -->
+                        <div class="flex items-end justify-between mt-auto">
+                            <div class="flex-1">
+                                <div class="h-px bg-gray-400 w-32"></div>
+                                <p class="text-[8px] text-gray-500 mt-1">Cardholder Signature</p>
+                            </div>
+                            
+                            <div class="w-24 h-24 bg-gray-200 border border-gray-300 rounded flex items-center justify-center">
+                                <i class="fas fa-qrcode text-4xl text-gray-400"></i>
+                            </div>
+                        </div>
+                        
+                        <p class="text-center text-[7px] text-gray-400 mt-2">Property of Federal Democratic Republic of Ethiopia</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="container mx-auto px-4 text-center no-print">
+        <div class="flex gap-4 justify-center">
+            <a href="/admin/generate-id-card/{{ user_id }}" 
+               class="px-8 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition shadow-lg font-medium">
+                <i class="fas fa-download mr-2"></i>Download PDF
+            </a>
+            <button onclick="window.print()" 
+                    class="px-8 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition shadow-lg font-medium">
+                <i class="fas fa-print mr-2"></i>Print Card
+            </button>
+            <a href="/admin/dashboard" 
+               class="px-8 py-3 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition shadow-lg font-medium">
+                <i class="fas fa-arrow-left mr-2"></i>Back to Dashboard
+            </a>
+        </div>
+    </div>
+
+    <!-- Additional Details -->
+    <div class="container mx-auto px-4 mt-8 no-print">
+        <div class="bg-white rounded-lg shadow-lg p-6">
+            <h2 class="text-xl font-bold text-gray-900 mb-4">Complete Citizen Profile</h2>
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-6 text-sm">
+                <div>
+                    <p class="text-gray-500 font-semibold mb-1">Physical Characteristics</p>
+                    <div class="space-y-1 text-gray-700">
+                        <p><span class="font-medium">Height:</span> {{ user.height or 'N/A' }} cm</p>
+                        <p><span class="font-medium">Weight:</span> {{ user.weight or 'N/A' }} kg</p>
+                        <p><span class="font-medium">Eye Color:</span> {{ user.eye_color or 'N/A' }}</p>
+                        <p><span class="font-medium">Hair Color:</span> {{ user.hair_color or 'N/A' }}</p>
+                    </div>
+                </div>
+                
+                <div>
+                    <p class="text-gray-500 font-semibold mb-1">Contact Information</p>
+                    <div class="space-y-1 text-gray-700">
+                        <p><span class="font-medium">Email:</span> {{ user.email }}</p>
+                        <p><span class="font-medium">Phone:</span> {{ user.phone or 'N/A' }}</p>
+                    </div>
+                </div>
+                
+                <div>
+                    <p class="text-gray-500 font-semibold mb-1">Birth Information</p>
+                    <div class="space-y-1 text-gray-700">
+                        <p><span class="font-medium">Place of Birth:</span> {{ user.place_of_birth or 'N/A' }}</p>
+                    </div>
+                </div>
+                
+                <div class="col-span-2">
+                    <p class="text-gray-500 font-semibold mb-1">Blockchain Information</p>
+                    <div class="space-y-1 text-gray-700">
+                        <p><span class="font-medium">Algorand Address:</span> <span class="font-mono text-xs">{{ user.algorand_address }}</span></p>
+                        <p><span class="font-medium">Transaction ID:</span> <span class="font-mono text-xs">{{ user.blockchain_tx_id }}</span></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="text-center text-gray-500 text-sm mt-8 py-4 no-print">
+        <p>© 2025 Federal Democratic Republic of Ethiopia - Ministry of Digital Identity Services</p>
+    </div>
+</body>
+</html> 
