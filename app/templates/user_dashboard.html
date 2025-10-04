@@ -264,7 +264,7 @@
                     <div class="section-header">
                         <h3 class="text-lg font-bold text-gray-900">Complete Profile Details</h3>
                     </div>
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                         <div class="info-card">
                             <p class="text-xs text-gray-500 font-semibold mb-1">First Name</p>
                             <p id="infoFirstName" class="text-base font-medium text-gray-900"></p>
@@ -276,6 +276,70 @@
                         <div class="info-card">
                             <p class="text-xs text-gray-500 font-semibold mb-1">Last Name</p>
                             <p id="infoLastName" class="text-base font-medium text-gray-900"></p>
+                        </div>
+                        <div class="info-card">
+                            <p class="text-xs text-gray-500 font-semibold mb-1">Gender</p>
+                            <p id="infoGender" class="text-base font-medium text-gray-900"></p>
+                        </div>
+                        <div class="info-card">
+                            <p class="text-xs text-gray-500 font-semibold mb-1">Date of Birth</p>
+                            <p id="infoDob" class="text-base font-medium text-gray-900"></p>
+                        </div>
+                        <div class="info-card">
+                            <p class="text-xs text-gray-500 font-semibold mb-1">Nationality</p>
+                            <p id="infoNationality" class="text-base font-medium text-gray-900"></p>
+                        </div>
+                        <div class="info-card">
+                            <p class="text-xs text-gray-500 font-semibold mb-1">Email</p>
+                            <p id="infoEmail" class="text-base font-medium text-gray-900"></p>
+                        </div>
+                        <div class="info-card">
+                            <p class="text-xs text-gray-500 font-semibold mb-1">Phone Number</p>
+                            <p id="infoPhone" class="text-base font-medium text-gray-900"></p>
+                        </div>
+                        <div class="info-card">
+                            <p class="text-xs text-gray-500 font-semibold mb-1">Place of Birth</p>
+                            <p id="infoPlaceOfBirth" class="text-base font-medium text-gray-900"></p>
+                        </div>
+                        <div class="info-card">
+                            <p class="text-xs text-gray-500 font-semibold mb-1">Residential Address</p>
+                            <p id="infoResidentialAddress" class="text-base font-medium text-gray-900"></p>
+                        </div>
+                        <div class="info-card">
+                            <p class="text-xs text-gray-500 font-semibold mb-1">Height</p>
+                            <p id="infoHeight" class="text-base font-medium text-gray-900"></p>
+                        </div>
+                        <div class="info-card">
+                            <p class="text-xs text-gray-500 font-semibold mb-1">Weight</p>
+                            <p id="infoWeight" class="text-base font-medium text-gray-900"></p>
+                        </div>
+                        <div class="info-card">
+                            <p class="text-xs text-gray-500 font-semibold mb-1">Eye Color</p>
+                            <p id="infoEyeColor" class="text-base font-medium text-gray-900"></p>
+                        </div>
+                        <div class="info-card">
+                            <p class="text-xs text-gray-500 font-semibold mb-1">Hair Color</p>
+                            <p id="infoHairColor" class="text-base font-medium text-gray-900"></p>
+                        </div>
+                        <div class="info-card">
+                            <p class="text-xs text-gray-500 font-semibold mb-1">Blood Type</p>
+                            <p id="infoBloodType" class="text-base font-medium text-gray-900"></p>
+                        </div>
+                        <div class="info-card">
+                            <p class="text-xs text-gray-500 font-semibold mb-1">Emergency Contact</p>
+                            <p id="infoEmergencyContact" class="text-base font-medium text-gray-900"></p>
+                        </div>
+                        <div class="info-card">
+                            <p class="text-xs text-gray-500 font-semibold mb-1">ID Card Number</p>
+                            <p id="infoIdCardNumber" class="text-base font-medium text-gray-900 font-mono"></p>
+                        </div>
+                        <div class="info-card">
+                            <p class="text-xs text-gray-500 font-semibold mb-1">Issue Date</p>
+                            <p id="infoIssueDate" class="text-base font-medium text-gray-900"></p>
+                        </div>
+                        <div class="info-card">
+                            <p class="text-xs text-gray-500 font-semibold mb-1">Expiry Date</p>
+                            <p id="infoExpiryDate" class="text-base font-medium text-gray-900"></p>
                         </div>
                         <div class="info-card">
                             <p class="text-xs text-gray-500 font-semibold mb-1">Registration Date</p>
@@ -416,9 +480,26 @@
                 document.getElementById('userPhoto').src = user.photo;
             }
             
+            // Personal Info tab fields
             document.getElementById('infoFirstName').textContent = user.first_name || 'N/A';
             document.getElementById('infoMiddleName').textContent = user.middle_name || 'N/A';
             document.getElementById('infoLastName').textContent = user.last_name || 'N/A';
+            document.getElementById('infoGender').textContent = user.gender || 'N/A';
+            document.getElementById('infoDob').textContent = user.dob || 'N/A';
+            document.getElementById('infoNationality').textContent = user.nationality || 'Ethiopian';
+            document.getElementById('infoEmail').textContent = user.email || 'N/A';
+            document.getElementById('infoPhone').textContent = user.phone || 'N/A';
+            document.getElementById('infoPlaceOfBirth').textContent = user.place_of_birth || 'N/A';
+            document.getElementById('infoResidentialAddress').textContent = user.residential_address || 'N/A';
+            document.getElementById('infoHeight').textContent = user.height ? `${user.height} cm` : 'N/A';
+            document.getElementById('infoWeight').textContent = user.weight ? `${user.weight} kg` : 'N/A';
+            document.getElementById('infoEyeColor').textContent = user.eye_color || 'N/A';
+            document.getElementById('infoHairColor').textContent = user.hair_color || 'N/A';
+            document.getElementById('infoBloodType').textContent = user.blood_type || 'N/A';
+            document.getElementById('infoEmergencyContact').textContent = user.emergency_contact || 'N/A';
+            document.getElementById('infoIdCardNumber').textContent = user.id_card_number || 'N/A';
+            document.getElementById('infoIssueDate').textContent = user.issue_date || 'N/A';
+            document.getElementById('infoExpiryDate').textContent = user.expiry_date || 'N/A';
             document.getElementById('infoRegDate').textContent = user.created_at ? new Date(user.created_at).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : 'N/A';
         }
 
